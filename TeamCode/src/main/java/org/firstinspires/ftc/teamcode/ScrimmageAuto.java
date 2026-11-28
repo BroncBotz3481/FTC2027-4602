@@ -16,6 +16,8 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Scheduler;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.ivy.Command;
@@ -28,27 +30,60 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 @Autonomous
 public class ScrimmageAuto extends OpMode {
     private Follower follower; // Add this
+    Team4602HM2027 robot = new Team4602HM2027();
+
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(58.8346, 8.0022, 270);
     private final Pose park = poseFactory.of(6.6119, 100.6387, 270);
     private final Pose parkControl1 = poseFactory.of(31.8932, 13.6566, 0);
+    int regressionVelocity = 1020;
+    double shooterkS = 0.0865;
+
+    double shooterkV = 0.000314;
+    double shooterP = 0.00218;
+
+    public void setShooterPower(double goalVelocity){
+        double shooterError = goalVelocity - robot.leftShooter.getVelocity();
+        robot.leftShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
+        robot.rightShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
+
+    }
 
     public Path park() {
         return Paths.curve(start, parkControl1, park).linear(start, park);
     }
-    private Command autoRoutine() {
+    private Command shoot(){
+        // Start shooter
+        // Wait 1s for flywheel to spin up
+        // Open gate
+        // Brief pause for gate to open
+        // Run intake to feed game piece
         return sequential(
-                follow(follower, park())
+                instant(() -> setShooterPower(regressionVelocity)),
+                waitMs(5000),
+                instant(() -> robot.gate.setPosition(0.2)),
+                waitMs(250),
+                instant(() -> robot.IntakeTransfer.setPower(0.98)),
+                waitMs(1000),
+                instant(() -> {
+                    setShooterPower(0);
+                    robot.IntakeTransfer.setPower(0.0);
+                    robot.gate.setPosition(0.0);
+                })
         );
     }
-    private Command shoot() { //Add other stuff here
-        return null;
+    private Command autoRoutine() {
+        return sequential(
+                shoot(),
+                follow(follower, park())
+        );
     }
     @Override
     public void init() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
+        robot.Map(hardwareMap);
         follower.setPose(start);
         follower.update();
     }
