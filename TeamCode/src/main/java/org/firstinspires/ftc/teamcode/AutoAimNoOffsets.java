@@ -4,27 +4,26 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 public class AutoAimNoOffsets {
     Team4602HM2027 robot = new Team4602HM2027();
-    final int TICKS_PER_REV = 2000;
     final double POD_DIAMETER = 1.8898;
-    final double POD_CIRCUMFERENCE = POD_DIAMETER * Math.PI;
-    final double maxPower = 0.4;
-    final double numTicsTurret = 383.6;
+
+    final double GearRatio = 3.0/2.0;
+    final double numTicsTurret = 383.6 * GearRatio;
     public final  int hub1RedXPos = 58;
-    public final int hub1RedYPos = 61;
+    public final int hub1RedYPos = 51;
 
     public final int hub2RedXPos = 58;
-    public final int hub2RedYPos = 82;
+    public final int hub2RedYPos = 93;
 
-    public final  int hub1BlueXPos = 84;
-    public final int hub1BlueYPos = 61;
+    public final  int hub1BlueXPos = 86;
+    public final int hub1BlueYPos = 51;
 
-    public final int hub2BlueXPos = 84;
-    public final int hub2BlueYPos = 82;
+    public final int hub2BlueXPos = 86;
+    public final int hub2BlueYPos = 93;
 
 
     // NEED TO CHANGE THESE NUMBERS LATER!!!
-    public final int minTurn = -110;
-    public final int maxTurn = 110;
+    public final int minTurn = -100;
+    public final int maxTurn = 100;
 
     public AutoAimNoOffsets(Team4602HM2027 robot){
         this.robot = robot;
@@ -32,21 +31,21 @@ public class AutoAimNoOffsets {
 
     public int TurretAim(double xPos, double yPos, boolean isHub1, boolean isRed) {
 
-        int targetTicks = findTurretTicks(xPos,yPos,isHub1,isRed);
+        int targetTicks = findTurretTicks(xPos,yPos,isRed);
 
         return targetTicks;
     }
 
-    public int findTurretTicks(double posX , double posY, boolean isHub1, boolean isRed){
+    public int findTurretTicks(double posX , double posY,boolean isRed){
         double angleToHub = 0;
 
         posY = posY + 3;
 
-        if(isRed && isHub1) {
+        if(isRed && posY<72) {
             angleToHub = Math.toDegrees(Math.atan2(hub1RedYPos - posY, hub1RedXPos - posX));
-        }else if(isRed && !isHub1){
+        }else if(isRed&& posY>72){
             angleToHub = Math.toDegrees(Math.atan2(hub2RedYPos - posY, hub2RedXPos - posX));
-        }else if(!isRed && isHub1) {
+        }else if(!isRed && posY<72) {
             angleToHub = Math.toDegrees(Math.atan2(hub1BlueYPos - posY, hub1BlueXPos - posX));
         } else{
             angleToHub = Math.toDegrees(Math.atan2(hub2BlueYPos - posY, hub2BlueXPos - posX));

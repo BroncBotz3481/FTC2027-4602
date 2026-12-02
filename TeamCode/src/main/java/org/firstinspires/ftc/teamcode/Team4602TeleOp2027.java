@@ -20,9 +20,9 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
     Team4602HM2027 robot = new Team4602HM2027();
 
-    double turretD = 0.00073;
+    double turretD = 0.0017;
 
-    double turretP = 0.091;
+    double turretP = 0.034;
 
     int turretTargetPosition = 0;
 
@@ -30,7 +30,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
     double turretError = 0;
 
-    int turretTolerance = 2;
+    int turretTolerance = 5;
 
     double shooterkS = 0.0865;
 
@@ -39,7 +39,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
     int regressionVelocity = 1020;
 
-    boolean manualMode = false;
+    boolean manualMode = true;
 
     ElapsedTime timer = new ElapsedTime();
 
@@ -151,17 +151,24 @@ public class Team4602TeleOp2027 extends LinearOpMode {
                 isRed = !isRed;
             }
 
-            if(gamepad1.a){
+            if(gamepad1.aWasPressed()){
                 manualMode = !manualMode;
             }
 
-            turretTargetPosition = autoAim.TurretAim(xPos,yPos,isHub1,isRed);
-
-            turretError = turretTargetPosition - robot.Turret.getCurrentPosition();
 
             if(!manualMode) {
-                setTurretPower(turretError, turretLastError);
+                turretTargetPosition = autoAim.TurretAim(xPos,yPos,isHub1,isRed);
+            }else{
+                turretTargetPosition = 0;
             }
+            turretError = turretTargetPosition - robot.Turret.getCurrentPosition();
+            setTurretPower(turretError,turretLastError);
+           /* } else{
+                turretTargetPosition = 0;
+                turretError = turretTargetPosition - robot.Turret.getCurrentPosition();
+                setTurretPower(turretError, turretLastError);
+
+            }*/
 
             telemetry.addData("Current Velocity", "%.2f", robot.leftShooter.getVelocity());
             telemetry.addData("TargetVelocity", "%d", regressionVelocity);
@@ -171,7 +178,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
             turretLastError = turretError;
 
             timer.reset();
-            telemetry.addData("Target Position", "%d", autoAim.TurretAim(xPos,yPos,isHub1,isRed));
+            telemetry.addData("Target Position", "%d", turretTargetPosition);
             telemetry.addData("Current Position", "%d", robot.Turret.getCurrentPosition());
             telemetry.update();
 
@@ -180,11 +187,11 @@ public class Team4602TeleOp2027 extends LinearOpMode {
     }
 
     public void setTurretPower(double error, double lastError){
-        if(Math.abs(error) <= turretTolerance){
-            robot.Turret.setPower(0);
+       if(Math.abs(error) > turretTolerance){
+           double dt = Math.max(timer.seconds(), 1e-4);
+           robot.Turret.setPower((turretP * error) + (turretD * ((error-lastError)/dt)));
         }else{
-            double dt = timer.seconds();
-            robot.Turret.setPower((turretP * error) + (turretD * ((error-lastError)/dt)));
+            robot.Turret.setPower(0);
         }
     }
 
