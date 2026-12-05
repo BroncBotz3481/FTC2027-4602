@@ -1,6 +1,11 @@
 package org.firstinspires.ftc.teamcode;
 
 public class findShooterVelocity {
+    Team4602HM2027 robot = new Team4602HM2027();
+
+    public findShooterVelocity(Team4602HM2027 robot){
+        this.robot = robot;
+    }
     public final int hub1RedXPos = 58;
     public final int hub1RedYPos = 61;
     public final int hub2RedXPos = 58;
@@ -11,17 +16,17 @@ public class findShooterVelocity {
 
     public final int hub2BlueXPos = 84;
     public final int hub2BlueYPos = 82;
-    public double velocityCalc(double xPos, double yPos, boolean isRed, boolean hub1){
+    public double velocityCalc(double xPos, double yPos, boolean isRed){
         int hubPositionX;
         int hubPositionY;
         double distance_velocity;
-        if (isRed && hub1) {
+        if (isRed && yPos < 72) {
             hubPositionX = hub1RedXPos;
             hubPositionY = hub1RedYPos;
-        } else if (isRed && !hub1) {
+        } else if (isRed && yPos > 72) {
             hubPositionX = hub2RedXPos;
             hubPositionY = hub2RedYPos;
-        } else if (!isRed && hub1) {
+        } else if (!isRed && yPos < 72) {
             hubPositionX = hub1BlueXPos;
             hubPositionY = hub1BlueYPos;
         } else {

@@ -94,7 +94,7 @@ public class Team4602HM2027 {
         //need to find the actual value
         pinpoint.setOffsets(6.060932189460814,-0.3171014785766602, DistanceUnit.INCH);
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
-        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
+        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
 
         gate.setDirection(Servo.Direction.REVERSE);

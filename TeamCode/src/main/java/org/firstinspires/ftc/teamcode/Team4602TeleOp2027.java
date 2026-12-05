@@ -30,7 +30,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
     double turretError = 0;
 
-    int turretTolerance = 5;
+    int turretTolerance = 3;
 
     double shooterkS = 0.0865;
 
@@ -84,7 +84,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
             double yPos = robot.pinpoint.getPosY(DistanceUnit.INCH);
             double heading = robot.pinpoint.getHeading(AngleUnit.DEGREES);
 
-            telemetry.addData("Pos", "(" + xPos + ", " + yPos + "," + heading + ")");
+            telemetry.addData("Pos", "(" + xPos + ", " + yPos + ")");
             telemetry.addData("Heading", "%.1f", heading);
 
 
@@ -109,7 +109,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
             if (gamepad2.left_trigger > 0.2) {
                 robot.gate.setPosition(0.2);
-                robot.IntakeTransfer.setPower(0.98);
+                robot.IntakeTransfer.setPower(0.85);
             } else {
                 robot.gate.setPosition(0);
                 if (gamepad1.right_trigger > 0.2) {
@@ -138,10 +138,10 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
 
             if(gamepad2.dpadDownWasPressed()){
-                robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,8.25,AngleUnit.DEGREES ,0));
+                robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,8.25,AngleUnit.DEGREES ,-90));
             }
             if(gamepad2.dpadUpWasPressed()){
-                robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,135.5,AngleUnit.DEGREES ,180));
+                robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,135.5,AngleUnit.DEGREES ,90));
             }
 
             if(gamepad2.xWasPressed()){

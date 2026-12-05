@@ -41,10 +41,30 @@ public class AutoAimNoOffsets {
 
         posY = posY + 3;
 
+        double maxCorrectionInches = 7;
+
+        double posCorrection =  (1 - (hub1RedXPos - posX)/24) * maxCorrectionInches;
+
+        double negCorrection = -(1 - (hub1RedXPos - posX)/24) * maxCorrectionInches;
+
         if(isRed && posY<72) {
-            angleToHub = Math.toDegrees(Math.atan2(hub1RedYPos - posY, hub1RedXPos - posX));
+            if(posX > 34 && posX < 58){
+                angleToHub = Math.toDegrees(Math.atan2(hub1RedYPos - posY, (hub1RedXPos + posCorrection) - posX));
+            }else if(posX > 58 && posX < 82){
+                angleToHub = Math.toDegrees(Math.atan2(hub1RedYPos - posY, hub1RedXPos + negCorrection - posX));
+            }
+            else{
+                angleToHub = Math.toDegrees(Math.atan2(hub1RedYPos - posY, hub1RedXPos - posX));
+            }
         }else if(isRed&& posY>72){
-            angleToHub = Math.toDegrees(Math.atan2(hub2RedYPos - posY, hub2RedXPos - posX));
+            if(posX > 34 && posX < 58){
+                angleToHub = Math.toDegrees(Math.atan2(hub2RedYPos - posY, (hub2RedXPos + posCorrection) - posX));
+            }else if(posX > 58 && posX < 82){
+                angleToHub = Math.toDegrees(Math.atan2(hub2RedYPos - posY, hub2RedXPos + negCorrection - posX));
+            }
+            else{
+                angleToHub = Math.toDegrees(Math.atan2(hub2RedYPos - posY, hub2RedXPos - posX));
+            }
         }else if(!isRed && posY<72) {
             angleToHub = Math.toDegrees(Math.atan2(hub1BlueYPos - posY, hub1BlueXPos - posX));
         } else{
