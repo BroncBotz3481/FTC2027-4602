@@ -1,0 +1,167 @@
+package org.firstinspires.ftc.teamcode;
+
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import com.pedropathing.api.Paths;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+@Autonomous
+public class ShootIntakeShootParkAuto extends OpMode {
+    Team4602HM2027 robot = new Team4602HM2027();
+    private Follower follower; // Add this
+    private final PoseFactory poseFactory = PoseFactory.degrees();
+
+
+
+
+    private final Pose start = poseFactory.of(57.6158, 7.052, 90);
+    private final Pose shoot1 = poseFactory.of(32.4296, 18.0469, 90);
+    private final Pose intake1 = poseFactory.of(13.0303, 7.8672, -90);
+    private final Pose intake1_control = poseFactory.of(28.5761, 31.4868, 0);
+    private final Pose intake2 = poseFactory.of(6.9269, 7.5912, -90);
+    private final Pose intake2_control = poseFactory.of(9.6687, 28.7457, 0);
+    private final Pose shoot2 = poseFactory.of(40.7501, 110.5253, -180);
+    private final Pose shoot2_control = poseFactory.of(38.0428, 61.4414, 0);
+    private final Pose park = poseFactory.of(7.6414, 107.4502, -174.6937);
+
+    public Path path1() {
+        return Paths.line(start, shoot1).linear(start, shoot1);
+    }
+
+    public Path path2() {
+        return Paths.curve(shoot1, intake1_control, intake1).linear(shoot1, intake1);
+    }
+
+    public Path path3() {
+        return Paths.curve(intake1, intake2_control, intake2).linear(intake1, intake2);
+    }
+
+    public Path path4() {
+        return Paths.curve(intake2, shoot2_control, shoot2).linear(intake2, shoot2);
+    }
+
+    public Path path5() {
+        return Paths.line(shoot2, park).tangent();
+    }
+    double turretD = 0.0017;
+
+    double turretP = 0.034;
+
+    int turretTargetPosition = 0;
+
+    double turretLastError = 0;
+
+    double turretError = 0;
+
+    int turretTolerance = 5;
+
+    double shooterkS = 0.0865;
+
+    double shooterkV = 0.000314;
+    double shooterP = 0.00218;
+
+    int regressionVelocity = 1020;
+
+    ElapsedTime timer = new ElapsedTime();
+    AutoAimNoOffsets autoAim = new AutoAimNoOffsets(robot);
+
+    public Command shoot() {
+        return Command.build()
+                .setStart(() -> {
+                    timer.reset();
+                })
+                .setExecute(() -> {
+                    robot.leftShooter.setVelocity(regressionVelocity);
+                    robot.rightShooter.setVelocity(regressionVelocity);
+                    waitMs(4000);
+                    robot.gate.setPosition(0.0);
+                    robot.IntakeTransfer.setPower(0.98);
+
+                })
+                .setDone(() -> timer.milliseconds() >= 10000)
+                .setEnd(endCondition -> {
+                    robot.leftShooter.setVelocity(0);
+                    robot.rightShooter.setVelocity(0);
+                })
+                .requiring(robot.leftShooter,
+                        robot.rightShooter,
+                        robot.IntakeTransfer,
+                        robot.gate);
+    }
+    public Command intake() {
+        return Command.build()
+                .setStart(() -> {
+                    timer.reset();
+                    robot.gate.setPosition(0.2);
+                })
+                .setExecute(() -> {
+                    robot.IntakeTransfer.setPower(0.98);
+                })
+                .setDone(() -> timer.milliseconds() >= 3500)
+                .setEnd(endCondition -> {
+                    robot.IntakeTransfer.setPower(0);
+                });
+    }
+    public Path shootPosition1() {
+        return Paths.line(start, shoot1).constant(shoot1);
+    }
+    public Path shootPosition2() {
+        return Paths.line(intake2, shoot2).constant(shoot2);
+    }
+    public Path intakePosition1() {
+        return Paths.line(shoot1,intake1).constant(intake1);
+    }
+    public Path intakePosition2() {
+        return Paths.line(intake1,intake2).constant(intake2);
+    }
+    public Path park() {
+        return Paths.line(shoot2, park).tangent();
+    }
+    private Command autoRoutine() {
+        return sequential(
+                follow(follower, shootPosition1()),
+                shoot(),
+                follow(follower, intakePosition1()),
+                intake(),
+                follow(follower, intakePosition2()),
+                intake(),
+                follow(follower, shootPosition2()),
+                shoot(),
+                follow(follower, park())
+        );
+    }
+
+    @Override
+    public void init() {
+        Scheduler.reset();
+        robot.Map(hardwareMap);
+        follower = Constants.create(hardwareMap);
+        follower.setPose(start);
+        robot.gate.setPosition(0.2);
+        follower.update();
+
+    }
+
+    @Override
+    public void start() {
+        schedule(autoRoutine());
+    }
+
+    @Override
+    public void loop() {
+        follower.update();
+        Scheduler.execute();
+    }
+}
