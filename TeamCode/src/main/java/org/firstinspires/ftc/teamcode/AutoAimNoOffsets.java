@@ -29,7 +29,7 @@ public class AutoAimNoOffsets {
         this.robot = robot;
     }
 
-    public int TurretAim(double xPos, double yPos, boolean isHub1, boolean isRed) {
+    public int TurretAim(double xPos, double yPos,boolean isRed) {
 
         int targetTicks = findTurretTicks(xPos,yPos,isRed);
 
@@ -41,7 +41,7 @@ public class AutoAimNoOffsets {
 
         posY = posY + 3;
 
-        double maxCorrectionInches = 7;
+        double maxCorrectionInches = 5;
 
         double posCorrection =  (1 - (hub1RedXPos - posX)/24) * maxCorrectionInches;
 

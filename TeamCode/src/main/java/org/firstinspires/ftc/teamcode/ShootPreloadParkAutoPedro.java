@@ -18,6 +18,7 @@ import com.pedropathing.ivy.Scheduler;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.ivy.Command;
@@ -35,8 +36,8 @@ public class ShootPreloadParkAutoPedro extends OpMode {
     private Follower follower; // Add this
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(58.8346, 8.0022, 90);
-    private final Pose shootPosition = poseFactory.of(22.586, 22.8689, 90);
+    private final Pose start = poseFactory.of(58, 8.25, -90);
+    private final Pose shootPosition = poseFactory.of(42.7386, 16.788, -90);
     private final Pose park = poseFactory.of(13.1482, 98.567, 97.1067);
     double turretD = 0.0017;
 
@@ -55,33 +56,62 @@ public class ShootPreloadParkAutoPedro extends OpMode {
     double shooterkV = 0.000314;
     double shooterP = 0.00218;
 
-    int regressionVelocity = 1020;
+    int regressionVelocity = 1000;
 
     ElapsedTime timer = new ElapsedTime();
     AutoAimNoOffsets autoAim = new AutoAimNoOffsets(robot);
 
     public Command shoot() {
+        AutoAimNoOffsets autoAim = new AutoAimNoOffsets(robot);
+
         return Command.build()
                 .setStart(() -> {
                     timer.reset();
+                    robot.gate.setPosition(0);
                 })
                 .setExecute(() -> {
-                    robot.leftShooter.setVelocity(regressionVelocity);
-                    robot.rightShooter.setVelocity(regressionVelocity);
-                    waitMs(4000);
-                    robot.gate.setPosition(0.0);
-                    robot.IntakeTransfer.setPower(0.98);
+                    setShooterPower(regressionVelocity);
+
+                    if (timer.milliseconds() >= 4000) {
+                        robot.gate.setPosition(0.2);
+                    }
+
+                    // After 5 seconds (4s + 1s), run the transfer
+                    if (timer.milliseconds() >= 5000) {
+                        robot.IntakeTransfer.setPower(0.98);
+                    }
 
                 })
-                .setDone(() -> timer.milliseconds() >= 10000)
+                .setDone(() -> timer.milliseconds() >= 6500)
                 .setEnd(endCondition -> {
-                    robot.leftShooter.setVelocity(0);
-                    robot.rightShooter.setVelocity(0);
+                    robot.IntakeTransfer.setPower(0);
+                    robot.leftShooter.setPower(0);
+                    robot.rightShooter.setPower(0);
+                    robot.gate.setPosition(0);
                 })
                 .requiring(robot.leftShooter,
                         robot.rightShooter,
                         robot.IntakeTransfer,
                         robot.gate);
+    }
+    public Command turret() {
+        AutoAimNoOffsets autoAim = new AutoAimNoOffsets(robot);
+
+        return Command.build()
+                .setStart(() -> {
+
+                })
+                .setExecute(() -> {
+                    turretTargetPosition = autoAim.TurretAim(follower.pose().x(),follower.pose().y(),true);
+                    turretError = turretTargetPosition - robot.Turret.getCurrentPosition();
+                    setTurretPower(turretError,turretLastError);
+                    turretLastError = turretError;
+                })
+                .setDone(() -> timer.milliseconds() >= 10000)
+                .setEnd(endCondition -> {
+
+                })
+                .requiring();
     }
     public Command intake() {
         return Command.build()
@@ -105,11 +135,13 @@ public class ShootPreloadParkAutoPedro extends OpMode {
         return Paths.line(shootPosition, park).tangent();
     }
     private Command autoRoutine() {
-        return sequential(
+        return parallel(turret(),
+                sequential(
                 follow(follower, shootPosition()),
                 shoot(),
-                follow(follower, park())
+                follow(follower, park()))
         );
+
     }
 
     @Override
@@ -132,6 +164,21 @@ public class ShootPreloadParkAutoPedro extends OpMode {
     public void loop() {
         follower.update();
         Scheduler.execute();
+    }
+
+    public void setShooterPower(double goalVelocity){
+        double shooterError = goalVelocity - robot.leftShooter.getVelocity();
+        robot.leftShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
+        robot.rightShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
+
+    }
+    public void setTurretPower(double error, double lastError){
+        if(Math.abs(error) > turretTolerance){
+            double dt = Math.max(timer.seconds(), 1e-4);
+            robot.Turret.setPower((turretP * error) + (turretD * ((error-lastError)/dt)));
+        }else{
+            robot.Turret.setPower(0);
+        }
     }
 
 

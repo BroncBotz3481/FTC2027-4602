@@ -144,9 +144,6 @@ public class Team4602TeleOp2027 extends LinearOpMode {
                 robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,135.5,AngleUnit.DEGREES ,90));
             }
 
-            if(gamepad2.xWasPressed()){
-                isHub1 = !isHub1;
-            }
             if(gamepad2.yWasPressed()){
                 isRed = !isRed;
             }
@@ -157,7 +154,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
 
             if(!manualMode) {
-                turretTargetPosition = autoAim.TurretAim(xPos,yPos,isHub1,isRed);
+                turretTargetPosition = autoAim.TurretAim(xPos,yPos,isRed);
             }else{
                 turretTargetPosition = 0;
             }

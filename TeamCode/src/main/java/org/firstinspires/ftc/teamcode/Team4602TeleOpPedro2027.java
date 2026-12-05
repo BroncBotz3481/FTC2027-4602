@@ -133,7 +133,7 @@ public class Team4602TeleOpPedro2027 extends OpMode {
             manualMode = !manualMode;
         }
 
-        turretTargetPosition = autoAim.TurretAim(xPos,yPos,isHub1,isRed);
+        turretTargetPosition = autoAim.TurretAim(xPos,yPos,isRed);
 
         turretError = turretTargetPosition - robot.Turret.getCurrentPosition();
 
