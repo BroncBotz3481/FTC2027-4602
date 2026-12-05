@@ -28,12 +28,12 @@ public class ShootIntakeShootParkAuto extends OpMode {
 
     private final Pose start = poseFactory.of(57.6158, 7.052, 90);
     private final Pose shoot1 = poseFactory.of(32.4296, 18.0469, 90);
-    private final Pose intake1 = poseFactory.of(13.0303, 7.8672, -90);
+    private final Pose intake1 = poseFactory.of(13.8227, 11.5045, -90);
     private final Pose intake1_control = poseFactory.of(28.5761, 31.4868, 0);
-    private final Pose intake2 = poseFactory.of(6.9269, 7.5912, -90);
+    private final Pose intake2 = poseFactory.of(8.4882, 10.9353, -90);
     private final Pose intake2_control = poseFactory.of(9.6687, 28.7457, 0);
     private final Pose shoot2 = poseFactory.of(40.7501, 110.5253, -180);
-    private final Pose shoot2_control = poseFactory.of(38.0428, 61.4414, 0);
+    private final Pose shoot2_control = poseFactory.of(21.6027, 69.3725, 0);
     private final Pose park = poseFactory.of(7.6414, 107.4502, -174.6937);
 
     public Path path1() {
