@@ -1,7 +1,11 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import static com.pedropathing.api.Paths.line;
+
+import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -12,11 +16,13 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 
 @TeleOp (name = "Team4602TeleOp2026", group = "4602")
 public class Team4602TeleOp2027 extends LinearOpMode {
 
+    private Follower follower;
 
     Team4602HM2027 robot = new Team4602HM2027();
 
@@ -40,6 +46,11 @@ public class Team4602TeleOp2027 extends LinearOpMode {
     int regressionVelocity = 1020;
 
     boolean manualMode = true;
+
+    Pose targetPoseFarHub1 = new Pose(32,28);
+    Pose targetPoseCloseHub1 = new Pose(88,28);
+    Pose targetPoseFarHub2 = new Pose(32,74);
+    Pose targetPoseCloseHub2 = new Pose(88,74);
 
     ElapsedTime timer = new ElapsedTime();
 
@@ -67,7 +78,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
 
         timer.reset();
-        robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,8.25,AngleUnit.DEGREES,-90));
+        follower.setPose(new Pose(8.375,8.25,Math.toRadians(-90)));
 
         boolean isHub1 = true;
 
@@ -75,14 +86,16 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
         AutoAimNoOffsets autoAim = new AutoAimNoOffsets(robot);
 
+
         while (opModeIsActive()) {
             //robot.Turret.setPower(0.4);
 
-            robot.pinpoint.update();
+            follower.update();
+            follower = Constants.create(hardwareMap);
 
-            double xPos = robot.pinpoint.getPosX(DistanceUnit.INCH);
-            double yPos = robot.pinpoint.getPosY(DistanceUnit.INCH);
-            double heading = robot.pinpoint.getHeading(AngleUnit.DEGREES);
+            double xPos = follower.pose().x();
+            double yPos = follower.pose().y();
+            double heading = follower.pose().heading();
 
             telemetry.addData("Pos", "(" + xPos + ", " + yPos + ")");
             telemetry.addData("Heading", "%.1f", heading);
@@ -138,10 +151,10 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
 
             if(gamepad2.dpadDownWasPressed()){
-                robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,8.25,AngleUnit.DEGREES ,-90));
+                follower.setPose(new Pose (8.375,8.25,Math.toRadians(-90)));
             }
             if(gamepad2.dpadUpWasPressed()){
-                robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,135.5,AngleUnit.DEGREES ,90));
+                follower.setPose(new Pose(8.375,135.5,Math.toRadians(90)));
             }
 
             if(gamepad2.yWasPressed()){
@@ -151,8 +164,26 @@ public class Team4602TeleOp2027 extends LinearOpMode {
             if(gamepad1.aWasPressed()){
                 manualMode = !manualMode;
             }
+            if(Math.abs(y) < 0.2 || Math.abs(x) < 0.2 || Math.abs(rx) < 0.2) {
 
-
+                if (gamepad2.aWasPressed() && yPos < 72) {
+                    Path goToTarget = line(follower.pose(), targetPoseCloseHub1)
+                            .constant(follower.pose().heading());
+                    follower.follow(goToTarget);
+                } else if (gamepad2.aWasPressed() && yPos > 72) {
+                    Path goToTarget = line(follower.pose(), targetPoseCloseHub2)
+                            .constant(follower.pose().heading());
+                    follower.follow(goToTarget);
+                } else if (gamepad2.bWasPressed() && yPos < 72) {
+                    Path goToTarget = line(follower.pose(), targetPoseFarHub1)
+                            .constant(follower.pose().heading());
+                    follower.follow(goToTarget);
+                } else {
+                    Path goToTarget = line(follower.pose(), targetPoseFarHub2)
+                            .constant(follower.pose().heading());
+                    follower.follow(goToTarget);
+                }
+            }
             if(!manualMode) {
                 turretTargetPosition = autoAim.TurretAim(xPos,yPos,isRed);
             }else{
