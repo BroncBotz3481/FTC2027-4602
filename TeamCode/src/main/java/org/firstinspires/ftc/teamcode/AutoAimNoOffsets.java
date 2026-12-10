@@ -21,25 +21,29 @@ public class AutoAimNoOffsets {
     public final int hub2BlueYPos = 93;
 
 
-    // NEED TO CHANGE THESE NUMBERS LATER!!!
-    public final int minTurn = -100;
-    public final int maxTurn = 100;
+    public final int minTurn = -90;
+    public final int maxTurn = 90;
 
     public AutoAimNoOffsets(Team4602HM2027 robot){
         this.robot = robot;
     }
 
     public int TurretAim(double xPos, double yPos,boolean isRed) {
+    public int TurretAim(double xPos, double yPos, double heading, boolean isRed) {
 
-        int targetTicks = findTurretTicks(xPos,yPos,isRed);
+        int targetTicks = findTurretTicks(xPos,yPos,heading, isRed);
 
         return targetTicks;
     }
 
-    public int findTurretTicks(double posX , double posY,boolean isRed){
+    public int findTurretTicks(double posX , double posY, double heading, boolean isRed){
         double angleToHub = 0;
 
-        posY = posY + 3;
+        double headingRad = Math.toRadians(heading);
+        double turretOffset = 3.0;
+
+        double turretX = posX - (turretOffset * Math.sin(headingRad));
+        double turretY = posY + (turretOffset * Math.cos(headingRad));
 
         double maxCorrectionInches = 5;
 
@@ -48,30 +52,17 @@ public class AutoAimNoOffsets {
         double negCorrection = -(1 - (hub1RedXPos - posX)/24) * maxCorrectionInches;
 
         if(isRed && posY<72) {
-            if(posX > 34 && posX < 58){
-                angleToHub = Math.toDegrees(Math.atan2(hub1RedYPos - posY, (hub1RedXPos + posCorrection) - posX));
-            }else if(posX > 58 && posX < 82){
-                angleToHub = Math.toDegrees(Math.atan2(hub1RedYPos - posY, hub1RedXPos + negCorrection - posX));
-            }
-            else{
-                angleToHub = Math.toDegrees(Math.atan2(hub1RedYPos - posY, hub1RedXPos - posX));
-            }
-        }else if(isRed&& posY>72){
-            if(posX > 34 && posX < 58){
-                angleToHub = Math.toDegrees(Math.atan2(hub2RedYPos - posY, (hub2RedXPos + posCorrection) - posX));
-            }else if(posX > 58 && posX < 82){
-                angleToHub = Math.toDegrees(Math.atan2(hub2RedYPos - posY, hub2RedXPos + negCorrection - posX));
-            }
-            else{
-                angleToHub = Math.toDegrees(Math.atan2(hub2RedYPos - posY, hub2RedXPos - posX));
-            }
-        }else if(!isRed && posY<72) {
+            angleToHub = Math.toDegrees(Math.atan2(hub1RedYPos - posY, hub1RedXPos - posX));
+        } else if(isRed&& posY>72) {
+
+            angleToHub = Math.toDegrees(Math.atan2(hub2RedYPos - posY, hub2RedXPos - posX));
+        } else if(!isRed && posY<72) {
             angleToHub = Math.toDegrees(Math.atan2(hub1BlueYPos - posY, hub1BlueXPos - posX));
         } else{
             angleToHub = Math.toDegrees(Math.atan2(hub2BlueYPos - posY, hub2BlueXPos - posX));
         }
 
-        double relativeAngle = (angleToHub - getHeading()) + 180;
+        double relativeAngle = (angleToHub - heading) + 180;
 
         relativeAngle = changeAngle(relativeAngle);
 
@@ -86,10 +77,6 @@ public class AutoAimNoOffsets {
     }
     int angleToTicks(double angle) {
         return (int) Math.round(angle * numTicsTurret / 360);
-    }
-
-    public double getHeading() {
-        return robot.pinpoint.getHeading(AngleUnit.DEGREES);
     }
 
     //this makes it so the angle is always between 0 - +- 180 degrees so it goes the shortest path

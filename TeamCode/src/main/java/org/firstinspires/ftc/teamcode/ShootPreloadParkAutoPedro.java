@@ -37,7 +37,7 @@ public class ShootPreloadParkAutoPedro extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(58, 8.25, -90);
-    private final Pose shootPosition = poseFactory.of(42.7386, 16.788, -90);
+    private final Pose shootPosition = poseFactory.of(34.7, 18.39, -90);
     private final Pose park = poseFactory.of(13.1482, 98.567, 97.1067);
     double turretD = 0.0017;
 
@@ -56,7 +56,7 @@ public class ShootPreloadParkAutoPedro extends OpMode {
     double shooterkV = 0.000314;
     double shooterP = 0.00218;
 
-    int regressionVelocity = 1000;
+    int regressionVelocity = 1030;
 
     ElapsedTime timer = new ElapsedTime();
     AutoAimNoOffsets autoAim = new AutoAimNoOffsets(robot);
@@ -82,7 +82,7 @@ public class ShootPreloadParkAutoPedro extends OpMode {
                     }
 
                 })
-                .setDone(() -> timer.milliseconds() >= 6500)
+                .setDone(() -> timer.milliseconds() >= 8000)
                 .setEnd(endCondition -> {
                     robot.IntakeTransfer.setPower(0);
                     robot.leftShooter.setPower(0);
@@ -102,7 +102,7 @@ public class ShootPreloadParkAutoPedro extends OpMode {
 
                 })
                 .setExecute(() -> {
-                    turretTargetPosition = autoAim.TurretAim(follower.pose().x(),follower.pose().y(),true);
+                    turretTargetPosition = autoAim.TurretAim(follower.pose().x(),follower.pose().y(), Math.toDegrees(follower.pose().heading()),true);
                     turretError = turretTargetPosition - robot.Turret.getCurrentPosition();
                     setTurretPower(turretError,turretLastError);
                     turretLastError = turretError;

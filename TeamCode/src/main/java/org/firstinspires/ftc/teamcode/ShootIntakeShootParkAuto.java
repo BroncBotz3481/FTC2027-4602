@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -72,33 +73,62 @@ public class ShootIntakeShootParkAuto extends OpMode {
     double shooterkV = 0.000314;
     double shooterP = 0.00218;
 
-    int regressionVelocity = 1020;
+    int regressionVelocity = 1030;
 
     ElapsedTime timer = new ElapsedTime();
     AutoAimNoOffsets autoAim = new AutoAimNoOffsets(robot);
 
     public Command shoot() {
+        AutoAimNoOffsets autoAim = new AutoAimNoOffsets(robot);
+
         return Command.build()
                 .setStart(() -> {
                     timer.reset();
+                    robot.gate.setPosition(0);
                 })
                 .setExecute(() -> {
-                    robot.leftShooter.setVelocity(regressionVelocity);
-                    robot.rightShooter.setVelocity(regressionVelocity);
-                    waitMs(4000);
-                    robot.gate.setPosition(0.0);
-                    robot.IntakeTransfer.setPower(0.98);
+                    setShooterPower(regressionVelocity);
+
+                    if (timer.milliseconds() >= 4000) {
+                        robot.gate.setPosition(0.2);
+                    }
+
+                    // After 5 seconds (4s + 1s), run the transfer
+                    if (timer.milliseconds() >= 5000) {
+                        robot.IntakeTransfer.setPower(0.98);
+                    }
 
                 })
-                .setDone(() -> timer.milliseconds() >= 10000)
+                .setDone(() -> timer.milliseconds() >= 8000)
                 .setEnd(endCondition -> {
-                    robot.leftShooter.setVelocity(0);
-                    robot.rightShooter.setVelocity(0);
+                    robot.IntakeTransfer.setPower(0);
+                    robot.leftShooter.setPower(0);
+                    robot.rightShooter.setPower(0);
+                    robot.gate.setPosition(0);
                 })
                 .requiring(robot.leftShooter,
                         robot.rightShooter,
                         robot.IntakeTransfer,
                         robot.gate);
+    }
+    public Command turret() {
+        AutoAimNoOffsets autoAim = new AutoAimNoOffsets(robot);
+
+        return Command.build()
+                .setStart(() -> {
+
+                })
+                .setExecute(() -> {
+                    turretTargetPosition = autoAim.TurretAim(follower.pose().x(),follower.pose().y(), Math.toDegrees(follower.pose().heading()),true);
+                    turretError = turretTargetPosition - robot.Turret.getCurrentPosition();
+                    setTurretPower(turretError,turretLastError);
+                    turretLastError = turretError;
+                })
+                .setDone(() -> timer.milliseconds() >= 10000)
+                .setEnd(endCondition -> {
+
+                })
+                .requiring();
     }
     public Command intake() {
         return Command.build()
@@ -130,7 +160,8 @@ public class ShootIntakeShootParkAuto extends OpMode {
         return Paths.line(shoot2, park).tangent();
     }
     private Command autoRoutine() {
-        return sequential(
+        return parallel(turret(),
+                sequential(
                 follow(follower, shootPosition1()),
                 shoot(),
                 follow(follower, intakePosition1()),
@@ -140,6 +171,7 @@ public class ShootIntakeShootParkAuto extends OpMode {
                 follow(follower, shootPosition2()),
                 shoot(),
                 follow(follower, park())
+                )
         );
     }
 
@@ -163,5 +195,19 @@ public class ShootIntakeShootParkAuto extends OpMode {
     public void loop() {
         follower.update();
         Scheduler.execute();
+    }
+    public void setTurretPower(double error, double lastError){
+        if(Math.abs(error) > turretTolerance){
+            double dt = Math.max(timer.seconds(), 1e-4);
+            robot.Turret.setPower((turretP * error) + (turretD * ((error-lastError)/dt)));
+        }else{
+            robot.Turret.setPower(0);
+        }
+    }
+    public void setShooterPower(double goalVelocity){
+        double shooterError = goalVelocity - robot.leftShooter.getVelocity();
+        robot.leftShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
+        robot.rightShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
+
     }
 }

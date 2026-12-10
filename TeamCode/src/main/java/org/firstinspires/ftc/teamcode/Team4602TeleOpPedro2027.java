@@ -90,6 +90,7 @@ public class Team4602TeleOpPedro2027 extends OpMode {
         Pose robotPose = follower.pose(); // returns a Pose object
         double xPos = follower.pose().x();
         double yPos = follower.pose().y();
+        double heading = follower.pose().heading();
 
         if (gamepad2.left_trigger > 0.2) {
             robot.gate.setPosition(0.2);
@@ -133,7 +134,7 @@ public class Team4602TeleOpPedro2027 extends OpMode {
             manualMode = !manualMode;
         }
 
-        turretTargetPosition = autoAim.TurretAim(xPos,yPos,isRed);
+        turretTargetPosition = autoAim.TurretAim(xPos,yPos,heading,isRed);
 
         turretError = turretTargetPosition - robot.Turret.getCurrentPosition();
 
