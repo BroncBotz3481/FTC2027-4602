@@ -29,11 +29,11 @@ public class ShootIntakeShootParkAuto extends OpMode {
 
     private final Pose start = poseFactory.of(57.6158, 7.052, -90);
     private final Pose shoot1 = poseFactory.of(32.4296, 18.0469, -90);
-    private final Pose intake1 = poseFactory.of(13.8227, 11.5045, -90);
+    private final Pose intake1 = poseFactory.of(13.8227, 8.5045, -90);
     private final Pose intake1_control = poseFactory.of(28.5761, 31.4868, 0);
-    private final Pose intake2 = poseFactory.of(8.4882, 10.9353, -90);
+    private final Pose intake2 = poseFactory.of(8.4882, 8.9353, -90);
     private final Pose intake2_control = poseFactory.of(9.6687, 28.7457, 0);
-    private final Pose shoot2 = poseFactory.of(40.7501, 110.5253, -180);
+    private final Pose shoot2 = poseFactory.of(40.7501, 120.5253, -180);
     private final Pose shoot2_control = poseFactory.of(21.6027, 69.3725, 0);
     private final Pose park = poseFactory.of(7.6414, 107.4502, -174.6937);
 
@@ -84,13 +84,13 @@ public class ShootIntakeShootParkAuto extends OpMode {
         return Command.build()
                 .setStart(() -> {
                     timer.reset();
-                    robot.gate.setPosition(0);
+                    robot.gate.setPosition(0.2);
                 })
                 .setExecute(() -> {
                     setShooterPower(regressionVelocity);
 
                     if (timer.milliseconds() >= 4000) {
-                        robot.gate.setPosition(0.2);
+                        robot.gate.setPosition(0);
                     }
 
                     // After 5 seconds (4s + 1s), run the transfer
@@ -134,7 +134,7 @@ public class ShootIntakeShootParkAuto extends OpMode {
         return Command.build()
                 .setStart(() -> {
                     timer.reset();
-                    robot.gate.setPosition(0.2);
+                    robot.gate.setPosition(0);
                 })
                 .setExecute(() -> {
                     robot.IntakeTransfer.setPower(0.98);
@@ -208,6 +208,5 @@ public class ShootIntakeShootParkAuto extends OpMode {
         double shooterError = goalVelocity - robot.leftShooter.getVelocity();
         robot.leftShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
         robot.rightShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
-
     }
 }

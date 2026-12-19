@@ -1,5 +1,5 @@
 
-        package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -43,6 +43,8 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
     boolean manualMode = true;
 
+    boolean turretCooked = false;
+
     ElapsedTime timer = new ElapsedTime();
 
 
@@ -69,7 +71,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
 
         timer.reset();
-        robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,8.25,AngleUnit.DEGREES,-90));
+        robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,11.1482, 93.567, AngleUnit.DEGREES,-90));
 
         boolean isHub1 = true;
 
@@ -146,24 +148,24 @@ public class Team4602TeleOp2027 extends LinearOpMode {
                 robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,135.5,AngleUnit.DEGREES ,90));
             }
 
-            if(gamepad2.xWasPressed()){
-                isHub1 = !isHub1;
-            }
-            if(gamepad2.yWasPressed()){
-                isRed = !isRed;
-            }
-
             if(gamepad1.aWasPressed()){
                 manualMode = !manualMode;
             }
-
-
-            if(!manualMode) {
-                turretTargetPosition = autoAim.TurretAim(xPos,yPos,heading,isRed);
-            }else{
-                turretTargetPosition = 0;
+            if(gamepad1.bWasPressed()){
+                turretCooked = true;
             }
-            turretError = turretTargetPosition - robot.Turret.getCurrentPosition();
+
+
+            /*if(!manualMode && !turretCooked) {
+                turretTargetPosition = autoAim.TurretAim(xPos,yPos,heading,isRed);
+            }else if(turretCooked) {
+                turretTargetPosition = 128;
+            }
+            else{
+                turretTargetPosition = 0;
+            }*/
+
+            turretError = turretTargetPosition - (robot.Turret.getCurrentPosition() - 128);
             setTurretPower(turretError,turretLastError);
            /* } else{
                 turretTargetPosition = 0;
@@ -180,8 +182,9 @@ public class Team4602TeleOp2027 extends LinearOpMode {
             turretLastError = turretError;
 
             timer.reset();
+            int correctedTurretPose = robot.Turret.getCurrentPosition()-128;
             telemetry.addData("Target Position", "%d", turretTargetPosition);
-            telemetry.addData("Current Position", "%d", robot.Turret.getCurrentPosition());
+            telemetry.addData("Current Position", "%d", correctedTurretPose);
             telemetry.update();
 
         }
