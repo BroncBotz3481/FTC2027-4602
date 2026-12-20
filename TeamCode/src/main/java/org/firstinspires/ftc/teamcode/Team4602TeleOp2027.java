@@ -71,7 +71,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
 
 
         timer.reset();
-        robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,11.1482, 93.567, AngleUnit.DEGREES,-90));
+        robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.5, 8.75, AngleUnit.DEGREES,-90));
 
         boolean isHub1 = true;
 
@@ -156,23 +156,15 @@ public class Team4602TeleOp2027 extends LinearOpMode {
             }
 
 
-            /*if(!manualMode && !turretCooked) {
-                turretTargetPosition = autoAim.TurretAim(xPos,yPos,heading,isRed);
-            }else if(turretCooked) {
-                turretTargetPosition = 128;
+            if(!manualMode && !turretCooked) {
+                turretTargetPosition = autoAim.TurretAim(xPos, yPos, heading, isRed);
             }
             else{
                 turretTargetPosition = 0;
-            }*/
+            }
 
-            turretError = turretTargetPosition - (robot.Turret.getCurrentPosition() - 128);
+            turretError = turretTargetPosition - (robot.Turret.getCurrentPosition());
             setTurretPower(turretError,turretLastError);
-           /* } else{
-                turretTargetPosition = 0;
-                turretError = turretTargetPosition - robot.Turret.getCurrentPosition();
-                setTurretPower(turretError, turretLastError);
-
-            }*/
 
             telemetry.addData("Current Velocity", "%.2f", robot.leftShooter.getVelocity());
             telemetry.addData("TargetVelocity", "%d", regressionVelocity);
@@ -182,7 +174,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
             turretLastError = turretError;
 
             timer.reset();
-            int correctedTurretPose = robot.Turret.getCurrentPosition()-128;
+            int correctedTurretPose = robot.Turret.getCurrentPosition();
             telemetry.addData("Target Position", "%d", turretTargetPosition);
             telemetry.addData("Current Position", "%d", correctedTurretPose);
             telemetry.update();
@@ -192,12 +184,9 @@ public class Team4602TeleOp2027 extends LinearOpMode {
     }
 
     public void setTurretPower(double error, double lastError){
-        if(Math.abs(error) > turretTolerance){
+        /*if(Math.abs(error) > turretTolerance){*/
             double dt = Math.max(timer.seconds(), 1e-4);
             robot.Turret.setPower((turretP * error) + (turretD * ((error-lastError)/dt)));
-        }else{
-            robot.Turret.setPower(0);
-        }
     }
 
     public void setShooterPower(double goalVelocity){

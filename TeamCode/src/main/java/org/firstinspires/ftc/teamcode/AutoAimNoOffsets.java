@@ -21,8 +21,8 @@ public class AutoAimNoOffsets {
     public final int hub2BlueYPos = 93;
 
 
-    public final int minTurn = -170 ;
-    public final int maxTurn = 10;
+    public final int minTurn = -90 ;
+    public final int maxTurn = 90;
 
     public AutoAimNoOffsets(Team4602HM2027 robot){
         this.robot = robot;
@@ -71,7 +71,7 @@ public class AutoAimNoOffsets {
             return angleToTicks(relativeAngle);
         }
         else{
-            return (robot.Turret.getCurrentPosition()-128);
+            return (robot.Turret.getCurrentPosition());
         }
     }
     int angleToTicks(double angle) {

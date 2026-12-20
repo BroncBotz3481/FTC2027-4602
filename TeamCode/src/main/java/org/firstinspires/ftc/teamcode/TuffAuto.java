@@ -20,6 +20,8 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.AutoAimNoOffsets;
@@ -33,23 +35,24 @@ public class TuffAuto extends OpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(58, 8.75, 90);
+    private final Pose start = poseFactory.of(58, 8.75, -90);
     private final Pose garden1 = poseFactory.of(10, 8.75, -90);
     private final Pose garden1Control1 = poseFactory.of(33.7887, 62.6567, 0);
     private final Pose backFromGarden = poseFactory.of(10, 18.75, -90);
     private final Pose garden2 = poseFactory.of(10, 8.75, -90);
     private final Pose shootPos1Start = poseFactory.of(10, 8.75, -90);
-    private final Pose shootPos1 = poseFactory.of(47, 124, 90);
-    private final Pose shootPos1Control1 = poseFactory.of(22.2362, 109.7174, 0);
-    private final Pose flowerIntake1 = poseFactory.of(47, 129.75, 90);
-    private final Pose flowerIntake2Start = poseFactory.of(47, 129.75, 90);
-    private final Pose flowerIntake2 = poseFactory.of(13.75, 47, 180);
+    private final Pose shootPos1 = poseFactory.of(47, 116, 90);
+    private final Pose shootPos1Control1 = poseFactory.of(44.23, 15.56, 0);
+    private final Pose shootPos1Control2 = poseFactory.of(12.34, 120.13, 0);
+    private final Pose flowerIntake1 = poseFactory.of(47, 121.75, 90);
+    private final Pose flowerIntake2Start = poseFactory.of(47, 121.75, 90);
+    private final Pose flowerIntake2 = poseFactory.of(19.75, 47, 180);
     private final Pose flowerIntake2Control1 = poseFactory.of(20.5218, 119.849, 0);
     private final Pose flowerIntake2Control2 = poseFactory.of(43.3982, 38.7181, 0);
-    private final Pose shootPos2Start = poseFactory.of(13.75, 47, 180);
-    private final Pose shootPos2 = poseFactory.of(47, 124, 90);
+    private final Pose shootPos2Start = poseFactory.of(19.75, 47, 180);
+    private final Pose shootPos2 = poseFactory.of(47, 116, 90);
     private final Pose shootPos2Control1 = poseFactory.of(30.9531, 126.7838, 0);
-    private final Pose park = poseFactory.of(10.5533, 124, 90);
+    private final Pose park = poseFactory.of(10.5533, 116, 90);
 
     double turretD = 0.0017;
 
@@ -75,12 +78,15 @@ public class TuffAuto extends OpMode {
     ElapsedTime IntakeTimer = new ElapsedTime();
 
     ElapsedTime ShooterTimer = new ElapsedTime();
+
+    ElapsedTime turretLoopTimer = new ElapsedTime();
     public Command turret() {
         AutoAimNoOffsets autoAim = new AutoAimNoOffsets(robot);
 
         return Command.build()
                 .setStart(() -> {
                     Turrettimer.reset();
+                    turretLoopTimer.reset();
                 })
                 .setExecute(() -> {
                     turretTargetPosition = autoAim.TurretAim(follower.pose().x(),follower.pose().y(), Math.toDegrees(follower.pose().heading()),true);
@@ -111,7 +117,7 @@ public class TuffAuto extends OpMode {
     public Command rampUpShooter() {
         return Command.build()
                 .setStart(() -> {
-                    robot.gate.setPosition(0.2);
+                    robot.gate.setPosition(0);
                 })
                 .setExecute(() -> {
                     setShooterPower(regressionVelocity);
@@ -127,10 +133,10 @@ public class TuffAuto extends OpMode {
                 .setStart(() -> {
                 })
                 .setExecute(() -> {
-                    robot.gate.setPosition(0);
+                    robot.gate.setPosition(0.2);
                 })
                 .setEnd(endCondition -> {
-                    robot.gate.setPosition(0.2);
+                    robot.gate.setPosition(0);
                 });
     }
 
@@ -150,7 +156,7 @@ public class TuffAuto extends OpMode {
     }
 
     public Path shootPos1() {
-        return Paths.curve(shootPos1Start, shootPos1Control1, shootPos1).linear(shootPos1Start, shootPos1);
+        return Paths.curve(shootPos1Start, shootPos1Control1, shootPos1Control2, shootPos1).linear(shootPos1Start, shootPos1);
     }
 
     public Path flowerIntake1() {
@@ -180,7 +186,7 @@ public class TuffAuto extends OpMode {
                                         waitMs(1000),
                                         follow(follower, backFromGarden()),
                                         waitMs(400),
-                                        follow(follower, garden2()),
+                                        race(waitMs(2000),follow(follower, garden2())),
                                         waitMs(500)
                                 )),
                         race(rampUpShooter(),
@@ -214,11 +220,22 @@ public class TuffAuto extends OpMode {
     public void init() {
         Scheduler.reset();
         robot.Map(hardwareMap);
+
+        // Zero the turret encoder at its physical starting position
+        robot.Turret.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        robot.Turret.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         robot.gate.setPosition(0.2);
         follower.update();
+    }
 
+    @Override
+    public void init_loop() {
+        // Keeps Pinpoint/IMU locked to the exact start pose until you press Play
+        follower.setPose(start);
+        follower.update();
     }
 
     @Override
@@ -244,8 +261,9 @@ public class TuffAuto extends OpMode {
 
     }
     public void setTurretPower(double error, double lastError){
+        double dt = Math.max(Turrettimer.seconds(), 1e-4);
+        turretLoopTimer.reset();
         if(Math.abs(error) > turretTolerance){
-            double dt = Math.max(Turrettimer.seconds(), 1e-4);
             robot.Turret.setPower((turretP * error) + (turretD * ((error-lastError)/dt)));
         }else{
             robot.Turret.setPower(0);

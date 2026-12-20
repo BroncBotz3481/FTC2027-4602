@@ -38,7 +38,7 @@ public class ShootPreloadParkAutoPedro extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(58, 8.25, -90);
-    private final Pose shootPosition = poseFactory.of(30.7, 27.39, -90);
+    private final Pose shootPosition = poseFactory.of(30.75, 27.25, -90);
     private final Pose park = poseFactory.of(11.1482, 93.567, -90);
     double turretD = 0.0017;
 
@@ -59,7 +59,8 @@ public class ShootPreloadParkAutoPedro extends OpMode {
 
     int regressionVelocity = 1030;
 
-    ElapsedTime timer = new ElapsedTime();
+    ElapsedTime Shootertimer = new ElapsedTime();
+    ElapsedTime Turrettimer = new ElapsedTime();
     AutoAimNoOffsets autoAim = new AutoAimNoOffsets(robot);
 
     public Command shoot() {
@@ -67,23 +68,23 @@ public class ShootPreloadParkAutoPedro extends OpMode {
 
         return Command.build()
                 .setStart(() -> {
-                    timer.reset();
+                    Shootertimer.reset();
                     robot.gate.setPosition(0);
                 })
                 .setExecute(() -> {
                     setShooterPower(regressionVelocity);
 
-                    if (timer.milliseconds() >= 4000) {
+                    if (Shootertimer.milliseconds() >= 4000) {
                         robot.gate.setPosition(0.2);
                     }
 
                     // After 5 seconds (4s + 1s), run the transfer
-                    if (timer.milliseconds() >= 5000) {
+                    if (Shootertimer.milliseconds() >= 5000) {
                         robot.IntakeTransfer.setPower(0.98);
                     }
 
                 })
-                .setDone(() -> timer.milliseconds() >= 8000)
+                .setDone(() -> Shootertimer.milliseconds() >= 8000)
                 .setEnd(endCondition -> {
                     robot.IntakeTransfer.setPower(0);
                     robot.leftShooter.setPower(0);
@@ -100,7 +101,7 @@ public class ShootPreloadParkAutoPedro extends OpMode {
 
         return Command.build()
                 .setStart(() -> {
-                timer.reset();
+                Turrettimer.reset();
                 })
                 .setExecute(() -> {
                     turretTargetPosition = autoAim.TurretAim(follower.pose().x(),follower.pose().y(), Math.toDegrees(follower.pose().heading()),true);
@@ -108,25 +109,10 @@ public class ShootPreloadParkAutoPedro extends OpMode {
                     setTurretPower(turretError,turretLastError);
                     turretLastError = turretError;
                 })
-                .setDone(() -> timer.milliseconds() >= 20000)
                 .setEnd(endCondition -> {
 
                 })
                 .requiring();
-    }
-    public Command intake() {
-        return Command.build()
-                .setStart(() -> {
-                    timer.reset();
-                    robot.gate.setPosition(0.2);
-                })
-                .setExecute(() -> {
-                    robot.IntakeTransfer.setPower(0.98);
-                })
-                .setDone(() -> timer.milliseconds() >= 3500)
-                .setEnd(endCondition -> {
-                    robot.IntakeTransfer.setPower(0);
-                });
     }
     public Path shootPosition() {
         return Paths.line(start, shootPosition).constant(shootPosition);
@@ -180,8 +166,9 @@ public class ShootPreloadParkAutoPedro extends OpMode {
 
     }
     public void setTurretPower(double error, double lastError){
+        double dt = Math.max(Turrettimer.seconds(), 1e-4);
+        Turrettimer.reset();
         if(Math.abs(error) > turretTolerance){
-            double dt = Math.max(timer.seconds(), 1e-4);
             robot.Turret.setPower((turretP * error) + (turretD * ((error-lastError)/dt)));
         }else{
             robot.Turret.setPower(0);
