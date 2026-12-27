@@ -93,14 +93,14 @@ public void start(){
 
 @Override
 public void loop() {
-
+    //Driving
     DrivePowers powers = ManualDrive.fieldCentric(
             -gamepad1.left_stick_y,
             -gamepad1.left_stick_x,
             -gamepad1.right_stick_x,
             follower.pose().heading()
     );
-    ManualDrive.driveOrHold(follower,powers);
+    ManualDrive.driveOrHold(follower,powers); //Holding
     follower.update();
 
     Pose robotPose = follower.pose(); // returns a Pose object
@@ -108,17 +108,37 @@ public void loop() {
     telemetry.addData("Robot Y", robotPose.y());
     telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
 
-    if (gamepad2.left_trigger > 0.2) {
-        robot.gate.setPosition(0.2);
+
+//    if (gamepad2.left_trigger > 0.2) {
+//        robot.gate.setPosition(0.2);
+//        robot.IntakeTransfer.setPower(0.85);
+//    } else {
+//        robot.gate.setPosition(0);
+//        if (gamepad1.right_trigger > 0.2) {
+//            robot.IntakeTransfer.setPower(0.98);
+//        } else if (gamepad1.right_bumper) {
+//            robot.IntakeTransfer.setPower(-0.98);
+//        } else {
+//            robot.IntakeTransfer.setPower(0);
+//        }
+//    } //Old Robot
+
+
+    if (gamepad1.right_trigger > 0.3) { //Shoot
+        robot.kicker.setPower(-0.98);
         robot.IntakeTransfer.setPower(0.85);
+        shootBangBang(regressionVelocity);
     } else {
-        robot.gate.setPosition(0);
-        if (gamepad1.right_trigger > 0.2) {
-            robot.IntakeTransfer.setPower(0.98);
-        } else if (gamepad1.right_bumper) {
+        if (gamepad1.right_trigger > 0.2) { //Intake
             robot.IntakeTransfer.setPower(-0.98);
+            robot.kicker.setPower(0.9);
+        } else if (gamepad1.right_bumper) { //Spit
+            robot.IntakeTransfer.setPower(0.98);
+            robot.kicker.setPower(0);
         } else {
             robot.IntakeTransfer.setPower(0);
+            robot.kicker.setPower(0);
+            robot.shooter.setPower(0);
         }
     }
 
@@ -129,21 +149,20 @@ public void loop() {
         regressionVelocity-=10;
     }
 
-    if (gamepad2.right_trigger > 0.3) {
-        shootBangBang(regressionVelocity);
-    }
-    else{
-        robot.leftShooter.setPower(0);
-        robot.rightShooter.setPower(0);
-    }
+//    if (gamepad2.right_trigger > 0.3) {
+//        shootBangBang(regressionVelocity);
+//    }
+//    else{
+//        robot.leftShooter.setPower(0);
+//        robot.rightShooter.setPower(0);
+//    } //Old Robot
 
     if(gamepad1.aWasPressed()){
         manualMode = !manualMode;
     }
-    if(gamepad1.bWasPressed()){
-        turretCooked = true;
-    }
-
+//    if(gamepad1.bWasPressed()){
+//        turretCooked = true;
+//    } Old Robot
 
     if(!manualMode) {
         turretTargetPosition = autoAim.TurretAim(robotPose.x(), robotPose.y(), Math.toDegrees(robotPose.heading()), true);
@@ -165,7 +184,7 @@ public void loop() {
     turretError = turretTargetPosition - (robot.Turret.getCurrentPosition());
     setTurretPower(turretError,turretLastError);
 
-    telemetry.addData("Current Velocity", "%.2f", robot.leftShooter.getVelocity());
+    telemetry.addData("Current Velocity", "%.2f", robot.shooter.getVelocity());
     telemetry.addData("TargetVelocity", "%d", regressionVelocity);
 
     //robot.Turret.setTargetPosition(0);
@@ -180,30 +199,26 @@ public void loop() {
 
 }
 
-    public void setTurretPower(double error, double lastError){
+    public void setTurretPower(double error, double lastError){ 
         /*if(Math.abs(error) > turretTolerance){*/
         double dt = Math.max(timer.seconds(), 1e-4);
         robot.Turret.setPower((turretP * error) + (turretD * ((error-lastError)/dt)));
     }
 
     public void setShooterPower(double goalVelocity){
-        double shooterError = goalVelocity - robot.leftShooter.getVelocity();
-        robot.leftShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
-        robot.rightShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
+        double shooterError = goalVelocity - robot.shooter.getVelocity();
+        robot.shooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
+        robot.shooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
 
     }
     public void shootBangBang(double goalVelocity){
-        if(Math.abs(robot.leftShooter.getVelocity() - goalVelocity) < 20){
-            robot.leftShooter.setPower((shooterkV * goalVelocity) + shooterkS);
-            robot.rightShooter.setPower((shooterkV * goalVelocity) + shooterkS);
-
+        if(Math.abs(robot.shooter.getVelocity() - goalVelocity) < 20){
+            robot.shooter.setPower((shooterkV * goalVelocity) + shooterkS);
         }
-        else if(robot.leftShooter.getVelocity() < goalVelocity){
-            robot.leftShooter.setPower(1);
-            robot.rightShooter.setPower(1);
+        else if(robot.shooter.getVelocity() < goalVelocity){
+            robot.shooter.setPower(1);
         }else{
-            robot.leftShooter.setPower(0);
-            robot.rightShooter.setPower(0);
+            robot.shooter.setPower(0);
         }
     }
 }

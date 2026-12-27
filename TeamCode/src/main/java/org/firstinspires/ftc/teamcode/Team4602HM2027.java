@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -20,13 +21,15 @@ public class Team4602HM2027 {
     public DcMotorEx DriveRightFront = null;
     public WebcamName camera = null;
     public DcMotorEx Turret = null;
-    public DcMotorEx rightShooter = null;
-    public DcMotorEx leftShooter = null;
+    public DcMotorEx shooter = null;
     public AnalogInput DistanceSensor = null;
     public DcMotorEx IntakeTransfer = null;
-    public Servo gate = null;
-
+    public DcMotorEx kicker = null;
+    public CRServo leftturret = null;
+    public CRServo rightturret = null;
+    public Servo flowerramp = null;
     public GoBildaPinpointDriver pinpoint = null;
+
 
 
 
@@ -40,15 +43,15 @@ public class Team4602HM2027 {
         DriveRightFront = hwMap.get(DcMotorEx.class,"DriveRightFront");
         DriveLeftBack = hwMap.get(DcMotorEx.class,"DriveLeftBack");
         DriveRightBack = hwMap.get(DcMotorEx.class,"DriveRightBack");
-        Turret = hwMap.get(DcMotorEx.class, "Turret");
         //camera = hwMap.get(WebcamName.class, "Webcam");
         //Lights = hwMap.get(RevBlinkinLedDriver.class,"Lights");*/
-        rightShooter = hwMap.get(DcMotorEx.class, "rightShooter");
-        leftShooter = hwMap.get(DcMotorEx.class, "leftShooter");
+        shooter = hwMap.get(DcMotorEx.class, "Shooter");
         //DistanceSensor = hardwareMap.get(AnalogInput.class, "DistanceSensor");
         IntakeTransfer = hwMap.get(DcMotorEx.class, "IntakeTransfer");
         pinpoint = hwMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        gate = hwMap.get(Servo.class, "gate");
+        kicker = hwMap.get(DcMotorEx.class, "Kicker");
+        leftturret = hwMap.get(CRServo.class, "leftturret");
+        rightturret = hwMap.get(CRServo.class, "rightturret");
 
         DriveLeftFront.setDirection(DcMotorEx.Direction.FORWARD);
         DriveLeftFront.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -75,18 +78,11 @@ public class Team4602HM2027 {
         DriveRightBack.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         DriveRightBack.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
-        Turret.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-        Turret.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
-        
-        rightShooter.setDirection(DcMotorEx.Direction.REVERSE);
-        rightShooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-        rightShooter.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        rightShooter.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
-        leftShooter.setDirection(DcMotorEx.Direction.FORWARD);
-        leftShooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-        leftShooter.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        leftShooter.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        shooter.setDirection(DcMotorEx.Direction.REVERSE);
+        shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        shooter.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        shooter.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
         IntakeTransfer.setDirection(DcMotorEx.Direction.REVERSE);
         IntakeTransfer.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -97,7 +93,10 @@ public class Team4602HM2027 {
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
 
-        gate.setDirection(Servo.Direction.REVERSE);
+//        gate.setDirection(Servo.Direction.REVERSE);
+        leftturret.setDirection(CRServo.Direction.FORWARD);
+        rightturret.setDirection(CRServo.Direction.FORWARD);
+
 
 
 
