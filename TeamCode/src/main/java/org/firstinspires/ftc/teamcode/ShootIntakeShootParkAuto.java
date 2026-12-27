@@ -196,6 +196,11 @@ public class ShootIntakeShootParkAuto extends OpMode {
         follower.update();
         Scheduler.execute();
     }
+
+    @Override
+    public void stop() {
+        OpModeStorage.autonomousEndPose = follower.pose(); //saves your position in that file
+    }
     public void setTurretPower(double error, double lastError){
         if(Math.abs(error) > turretTolerance){
             double dt = Math.max(timer.seconds(), 1e-4);

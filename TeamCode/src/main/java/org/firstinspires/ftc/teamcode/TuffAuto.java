@@ -64,7 +64,7 @@ public class TuffAuto extends OpMode {
 
     double turretError = 0;
 
-    int turretTolerance = 5;
+    int turretTolerance = 2;
 
     double shooterkS = 0.0865;
 
@@ -252,6 +252,11 @@ public class TuffAuto extends OpMode {
         telemetry.addData("Pos", "(" + follower.pose().x() + "," + follower.pose().y() + ")");
         telemetry.addData("Heading", "%.1f", follower.pose().heading());
 
+    }
+
+    @Override
+    public void stop() {
+        OpModeStorage.autonomousEndPose = follower.pose(); //saves your position in that file
     }
 
     public void setShooterPower(double goalVelocity){

@@ -133,7 +133,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
             }
 
             if (gamepad2.right_trigger > 0.3) {
-                setShooterPower(regressionVelocity);
+                shootBangBang(regressionVelocity);
             }
             else{
                 robot.leftShooter.setPower(0);
@@ -156,7 +156,7 @@ public class Team4602TeleOp2027 extends LinearOpMode {
             }
 
 
-            if(!manualMode && !turretCooked) {
+            if(!manualMode) {
                 turretTargetPosition = autoAim.TurretAim(xPos, yPos, heading, isRed);
             }
             else{
@@ -194,5 +194,19 @@ public class Team4602TeleOp2027 extends LinearOpMode {
         robot.leftShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
         robot.rightShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
 
+    }
+    public void shootBangBang(double goalVelocity){
+        if(Math.abs(robot.leftShooter.getVelocity() - goalVelocity) < 20){
+            robot.leftShooter.setPower((shooterkV * goalVelocity) + shooterkS);
+            robot.rightShooter.setPower((shooterkV * goalVelocity) + shooterkS);
+
+        }
+        else if(robot.leftShooter.getVelocity() < goalVelocity){
+            robot.leftShooter.setPower(1);
+            robot.rightShooter.setPower(1);
+        }else{
+            robot.leftShooter.setPower(0);
+            robot.rightShooter.setPower(0);
+        }
     }
 }

@@ -159,6 +159,11 @@ public class ShootPreloadParkAutoPedro extends OpMode {
 
     }
 
+    @Override
+    public void stop() {
+        OpModeStorage.autonomousEndPose = follower.pose(); //saves your position in that file
+    }
+
     public void setShooterPower(double goalVelocity){
         double shooterError = goalVelocity - robot.leftShooter.getVelocity();
         robot.leftShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
