@@ -52,6 +52,7 @@ public class Team4602HM2027 {
         kicker = hwMap.get(DcMotorEx.class, "Kicker");
         leftturret = hwMap.get(CRServo.class, "leftturret");
         rightturret = hwMap.get(CRServo.class, "rightturret");
+        flowerramp = hwMap.get(Servo.class, "FlowerRamp");
 
         DriveLeftFront.setDirection(DcMotorEx.Direction.FORWARD);
         DriveLeftFront.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -93,7 +94,7 @@ public class Team4602HM2027 {
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
 
-//        gate.setDirection(Servo.Direction.REVERSE);
+        flowerramp.setDirection(Servo.Direction.REVERSE);
         leftturret.setDirection(CRServo.Direction.FORWARD);
         rightturret.setDirection(CRServo.Direction.FORWARD);
 
