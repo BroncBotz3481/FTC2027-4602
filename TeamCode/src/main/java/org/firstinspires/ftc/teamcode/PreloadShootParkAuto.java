@@ -22,13 +22,11 @@ public class PreloadShootParkAuto extends LinearOpMode {
             setShooterPower(1020);
             moveForward(0.3,200);
             sleep(4000);
-            robot.IntakeTransfer.setPower(0.98);
+            robot.intake.setPower(0.9);
+            robot.transfer.setPower(0.98);
             sleep(8000);
-            robot.leftShooter.setPower(0);
-            robot.rightShooter.setPower(0);
-            robot.leftShooter.setPower(0);
-            robot.rightShooter.setVelocity(0);
-            robot.IntakeTransfer.setVelocity(0);
+            robot.shooter.setPower(0);
+            robot.transfer.setVelocity(0);
             moveRight(0.5,3500);
             moveForward(0.4,5000);
 
@@ -96,9 +94,8 @@ public class PreloadShootParkAuto extends LinearOpMode {
     }
 
     public void setShooterPower(double goalVelocity){
-        double shooterError = goalVelocity - robot.leftShooter.getVelocity();
-        robot.leftShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
-        robot.rightShooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
+        double shooterError = goalVelocity - robot.shooter.getVelocity();
+        robot.shooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
 
     }
 }
