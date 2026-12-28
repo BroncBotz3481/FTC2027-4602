@@ -23,8 +23,7 @@ public class FlywheelMechansim extends OpMode {
     public void init() {
         robot.Map(hardwareMap);
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
-        robot.leftShooter.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCoefficients);
-        robot.rightShooter.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        robot.shooter.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCoefficients);
         telemetry.addLine("Init Complete");
     }
 
@@ -54,13 +53,11 @@ public class FlywheelMechansim extends OpMode {
             P += stepSizes[stepIndex];
         }
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
-        robot.leftShooter.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCoefficients);
-        robot.rightShooter.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        robot.shooter.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
-        robot.leftShooter.setVelocity(curTargetVelocity);
-        robot.rightShooter.setVelocity(curTargetVelocity);
+        robot.shooter.setVelocity(curTargetVelocity);
 
-        double curVelocity = robot.leftShooter.getVelocity();
+        double curVelocity = robot.shooter.getVelocity();
         double error = curTargetVelocity - curVelocity;
 
         telemetry.addData("Target Velocity", curTargetVelocity);

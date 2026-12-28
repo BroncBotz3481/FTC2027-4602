@@ -7,6 +7,7 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static com.qualcomm.robotcore.util.Range.clip;
 
 import com.pedropathing.api.Paths;
 
@@ -115,7 +116,7 @@ public class TwoHalfTipAuto extends OpMode {
                 })
                 .setExecute(() -> {
                     turretTargetPosition = autoAim.TurretAim(follower.pose().x(),follower.pose().y(), Math.toDegrees(follower.pose().heading()),true);
-                    turretError = turretTargetPosition - robot.Turret.getCurrentPosition();
+                    turretError = turretTargetPosition - robot.intake.getCurrentPosition();
                     setTurretPower(turretError,turretLastError);
                     turretLastError = turretError;
                 })
@@ -132,12 +133,14 @@ public class TwoHalfTipAuto extends OpMode {
                     IntakeTimer.reset();
                 })
                 .setExecute(() -> {
-                    robot.IntakeTransfer.setPower(0.98);
-                    robot.kicker.setPower(-0.9);
+                    robot.intake.setPower(0.8);
+                    robot.transfer.setPower(0.98);
+                    robot.kicker.setPower(0.9);
                 })
                 .setDone(() -> IntakeTimer.milliseconds() >= 2500)
                 .setEnd(endCondition -> {
-                    robot.IntakeTransfer.setPower(0);
+                    robot.intake.setPower(0);
+                    robot.transfer.setPower(0);
                     robot.kicker.setPower(0);
                 });
     }
@@ -147,13 +150,13 @@ public class TwoHalfTipAuto extends OpMode {
                     IntakeTimer.reset();
                 })
                 .setExecute(() -> {
-                    robot.IntakeTransfer.setPower(0.98);
-                    robot.kicker.setPower(-0.9);
-                    robot.flowerramp.setPosition(1);
+                    robot.transfer.setPower(0.98);
+                    robot.kicker.setPower(0.9);
+                    robot.flowerrampright.setPosition(1);
                 })
                 .setDone(() -> IntakeTimer.milliseconds() >= 2000)
                 .setEnd(endCondition -> {
-                    robot.IntakeTransfer.setPower(0);
+                    robot.transfer.setPower(0);
                     robot.kicker.setPower(0);
                 });
     }
@@ -180,9 +183,13 @@ public class TwoHalfTipAuto extends OpMode {
                 })
                 .setExecute(() -> {
                     robot.kicker.setPower(-0.9);
+                    robot.transfer.setPower(0.98);
+                    robot.kicker.setPower(0.9);
                 })
-                .setDone(() -> ShooterTimer.milliseconds() >= 4000)
+                .setDone(() -> ShooterTimer.milliseconds() >= 2000)
                 .setEnd(endCondition -> {
+                    robot.kicker.setPower(0);
+                    robot.transfer.setPower(0);
                     robot.kicker.setPower(0);
                 });
     }
@@ -195,24 +202,18 @@ public class TwoHalfTipAuto extends OpMode {
                         follow(follower, garden()),
                         race(intake(), waitMs(1500)),
                         follow(follower, shoottwo()),
-                        race(waitUntilShooter(),rampUpShooter(),waitMs(1500)),
-                        race(rampUpShooter(),intake(),Shoot(),waitMs(1500)),
+                        race(Shoot(),waitMs(1500)),
                         follow(follower, flowerintakeone()),
                         flowerintake(),
                         follow(follower, shootthree()),
-                        race(waitUntilShooter(),rampUpShooter(),waitMs(1500)),
-                        race(rampUpShooter(),intake(),Shoot(),waitMs(1500)),
+                        race(Shoot(),waitMs(1500)),
                         follow(follower, shootfour()),
                         flowerintake(),
                         follow(follower, shootfour()),
-                        race(waitUntilShooter(),rampUpShooter(),waitMs(1500)),
-                        race(rampUpShooter(),intake(),Shoot(),waitMs(1500)),
+                        race(Shoot(),waitMs(1500)),
                         follow(follower, park())
                 )
         );
-
-
-
 
 
     }
@@ -223,8 +224,8 @@ public class TwoHalfTipAuto extends OpMode {
         robot.Map(hardwareMap);
 
         // Zero the turret encoder at its physical starting position
-        robot.Turret.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        robot.Turret.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        robot.intake.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        robot.intake.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
@@ -240,6 +241,7 @@ public class TwoHalfTipAuto extends OpMode {
 
     @Override
     public void start() {
+        setShooterPower(regressionVelocity);
         schedule(autoRoutine());
     }
 
@@ -248,7 +250,7 @@ public class TwoHalfTipAuto extends OpMode {
         follower.update();
         Scheduler.execute();
         telemetry.addData("Target Position", "%d", turretTargetPosition);
-        telemetry.addData("Current Position", "%d", robot.Turret.getCurrentPosition());
+        telemetry.addData("Current Position", "%d", robot.intake.getCurrentPosition());
         telemetry.addData("Pos", "(" + follower.pose().x() + "," + follower.pose().y() + ")");
         telemetry.addData("Heading", "%.1f", follower.pose().heading());
 
@@ -257,6 +259,7 @@ public class TwoHalfTipAuto extends OpMode {
     @Override
     public void stop() {
         OpModeStorage.autonomousEndPose = follower.pose(); //saves your position in that file
+        setShooterPower(0);
     }
 
     public void setShooterPower(double goalVelocity){
@@ -266,11 +269,8 @@ public class TwoHalfTipAuto extends OpMode {
     }
     public void setTurretPower(double error, double lastError){
         double dt = Math.max(Turrettimer.seconds(), 1e-4);
-        turretLoopTimer.reset();
-        if(Math.abs(error) > turretTolerance){
-            robot.Turret.setPower((turretP * error) + (turretD * ((error-lastError)/dt)));
-        }else{
-            robot.Turret.setPower(0);
-        }
+        double turretPower = (turretP * error) + (turretD * ((error-lastError)/dt));
+        turretPower = clip(turretPower, -1.0, 1.0);
+        robot.leftturret.setPower(turretPower);
     }
 }

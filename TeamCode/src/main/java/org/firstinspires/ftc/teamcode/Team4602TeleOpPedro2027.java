@@ -1,6 +1,8 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import static com.qualcomm.robotcore.util.Range.clip;
+
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -73,8 +75,8 @@ public void init(){
     robot.DriveRightBack.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     robot.DriveLeftFront.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
     robot.DriveLeftFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-    robot.Turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-    robot.Turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+    robot.intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+    robot.intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
     autoAim = new AutoAimNoOffsets(robot);
 }
@@ -124,21 +126,25 @@ public void loop() {
 //    } //Old Robot
 
 
-    if (gamepad1.right_trigger > 0.3) { //Shoot
+    if (gamepad2.right_trigger > 0.3) { //Shoot
         robot.kicker.setPower(-0.98);
-        robot.IntakeTransfer.setPower(0.85);
+        robot.transfer.setPower(0.85);
+        robot.intake.setPower(0.75);
         shootBangBang(regressionVelocity);
     } else {
         if (gamepad1.right_trigger > 0.2) { //Intake
-            robot.IntakeTransfer.setPower(-0.98);
+            robot.intake.setPower(0.75);
+            robot.transfer.setPower(-0.98);
             robot.kicker.setPower(0.9);
         } else if (gamepad1.right_bumper) { //Spit
-            robot.IntakeTransfer.setPower(0.98);
+            robot.transfer.setPower(0.98);
+            robot.intake.setPower(-0.75);
             robot.kicker.setPower(0);
         } else {
-            robot.IntakeTransfer.setPower(0);
+            robot.transfer.setPower(0);
             robot.kicker.setPower(0);
             robot.shooter.setPower(0);
+            robot.intake.setPower(0);
         }
     }
 
@@ -160,9 +166,10 @@ public void loop() {
     if(gamepad1.aWasPressed()){
         manualMode = !manualMode;
     }
+
 //    if(gamepad1.bWasPressed()){
 //        turretCooked = true;
-//    } Old Robot
+//    } //Old Robot
 
     if(!manualMode) {
         turretTargetPosition = autoAim.TurretAim(robotPose.x(), robotPose.y(), Math.toDegrees(robotPose.heading()), true);
@@ -181,7 +188,7 @@ public void loop() {
     }
 
 
-    turretError = turretTargetPosition - (robot.Turret.getCurrentPosition());
+    turretError = turretTargetPosition - (robot.intake.getCurrentPosition());
     setTurretPower(turretError,turretLastError);
 
     telemetry.addData("Current Velocity", "%.2f", robot.shooter.getVelocity());
@@ -192,17 +199,20 @@ public void loop() {
     turretLastError = turretError;
 
     timer.reset();
-    int correctedTurretPose = robot.Turret.getCurrentPosition();
+    int correctedTurretPose = robot.intake.getCurrentPosition();
     telemetry.addData("Target Position", "%d", turretTargetPosition);
     telemetry.addData("Current Position", "%d", correctedTurretPose);
     telemetry.update();
 
 }
 
-    public void setTurretPower(double error, double lastError){ 
-        /*if(Math.abs(error) > turretTolerance){*/
+    public void setTurretPower(double error, double lastError){
+//        /*if(Math.abs(error) > turretTolerance){*/
         double dt = Math.max(timer.seconds(), 1e-4);
-        robot.Turret.setPower((turretP * error) + (turretD * ((error-lastError)/dt)));
+        //robot.leftturret.setPosition((turretP * error) + (turretD * ((error-lastError)/dt)));
+        double turretPower = (turretP * error) + (turretD * ((error-lastError)/dt));
+        turretPower = clip(turretPower, -1.0, 1.0);
+        robot.leftturret.setPower(turretPower);
     }
 
     public void setShooterPower(double goalVelocity){

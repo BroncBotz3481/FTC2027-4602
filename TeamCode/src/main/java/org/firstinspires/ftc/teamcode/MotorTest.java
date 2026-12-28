@@ -72,17 +72,24 @@ public class MotorTest extends LinearOpMode {
             robot.DriveRightBack.setPower(backRightPower);
 
             if (gamepad1.left_trigger > 0.2) {
-                robot.IntakeTransfer.setPower(-1);
+                robot.intake.setPower(0.95);
+                robot.transfer.setPower(-1);
+                //robot.kicker.setPower(1);
             } else {
-                robot.IntakeTransfer.setPower(0);
+                robot.intake.setPower(0);
+                robot.transfer.setPower(0);
+                //robot.kicker.setPower(0);
             }
 
-            if (gamepad1.right_trigger > 0.3) {
+            if (gamepad2.right_trigger > 0.3) {
                 robot.shooter.setPower(-0.55);
+                robot.transfer.setPower(-1);
+                robot.kicker.setPower(-1);
             }
-
             else{
                 robot.shooter.setPower(0);
+                robot.transfer.setPower(0);
+                robot.kicker.setPower(0);
             }
 
             if(gamepad1.left_bumper){
@@ -97,9 +104,17 @@ public class MotorTest extends LinearOpMode {
                 robot.kicker.setPower(0);
             }
 
-            if (gamepad1.aWasPressed()){
-                robot.leftturret.setPower(0.1);
-                robot.rightturret.setPower(0.1);
+            if (gamepad1.a){
+                robot.leftturret.setPower(0.3);
+                robot.rightturret.setPower(0.3);
+            }
+            if (gamepad1.bWasPressed()){
+                if (robot.flowerrampright.getPosition() == 1) {
+                    robot.flowerrampright.setPosition(0.5);
+                }
+                if (robot.flowerrampright.getPosition() == 0.5) {
+                    robot.flowerrampright.setPosition(1);
+                }
             }
 
         }

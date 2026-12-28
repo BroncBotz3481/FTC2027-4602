@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import static com.qualcomm.robotcore.util.Range.clip;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -27,8 +29,8 @@ public class TurretPID extends OpMode {
     @Override
     public void init() {
         robot.Map(hardwareMap);
-        robot.Turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        robot.Turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        robot.intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        robot.intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         telemetry.addLine("Init Complete");
 
     }
@@ -64,12 +66,13 @@ public class TurretPID extends OpMode {
             P += stepSizes[stepIndex];
         }
 
-        double curPosition = robot.Turret.getCurrentPosition();
+        double curPosition = robot.intake.getCurrentPosition();
         double error = curTargetPosition - curPosition;
         double dt = timer.seconds();
         timer.reset();
-
-        robot.Turret.setPower((P * error) + (D * ((error-lastError)/dt)));
+        double turretPower = (P * error) + (D * ((error-lastError)/dt));
+        turretPower = clip(turretPower, -1.0, 1);
+        robot.leftturret.setPower(turretPower);
 
         lastError = error;
 

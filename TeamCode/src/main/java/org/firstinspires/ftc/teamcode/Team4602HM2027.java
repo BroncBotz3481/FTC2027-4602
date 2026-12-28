@@ -20,21 +20,18 @@ public class Team4602HM2027 {
     public DcMotorEx DriveLeftFront = null;
     public DcMotorEx DriveRightFront = null;
     public WebcamName camera = null;
-    public DcMotorEx Turret = null;
     public DcMotorEx shooter = null;
     public AnalogInput DistanceSensor = null;
-    public DcMotorEx IntakeTransfer = null;
+    public DcMotorEx transfer = null;
     public DcMotorEx kicker = null;
     public CRServo leftturret = null;
     public CRServo rightturret = null;
-    public Servo flowerramp = null;
+    public Servo flowerrampleft = null;
+    public Servo flowerrampright = null;
     public GoBildaPinpointDriver pinpoint = null;
-
-
-
-
-
+    public DcMotorEx intake = null;
     HardwareMap hwMap = null;
+
     public void Map(HardwareMap hardwareMap)
     {
         hwMap = hardwareMap;
@@ -43,16 +40,22 @@ public class Team4602HM2027 {
         DriveRightFront = hwMap.get(DcMotorEx.class,"DriveRightFront");
         DriveLeftBack = hwMap.get(DcMotorEx.class,"DriveLeftBack");
         DriveRightBack = hwMap.get(DcMotorEx.class,"DriveRightBack");
-        //camera = hwMap.get(WebcamName.class, "Webcam");
-        //Lights = hwMap.get(RevBlinkinLedDriver.class,"Lights");*/
+
         shooter = hwMap.get(DcMotorEx.class, "Shooter");
-        //DistanceSensor = hardwareMap.get(AnalogInput.class, "DistanceSensor");
-        IntakeTransfer = hwMap.get(DcMotorEx.class, "IntakeTransfer");
-        pinpoint = hwMap.get(GoBildaPinpointDriver.class, "pinpoint");
+        intake = hwMap.get(DcMotorEx.class, "Intake");
+        transfer = hwMap.get(DcMotorEx.class, "Transfer");
         kicker = hwMap.get(DcMotorEx.class, "Kicker");
+
+        //camera = hwMap.get(WebcamName.class, "Webcam");
+        //Lights = hwMap.get(RevBlinkinLedDriver.class,"Lights");
+        // DistanceSensor = hardwareMap.get(AnalogInput.class, "DistanceSensor");
+
         leftturret = hwMap.get(CRServo.class, "leftturret");
         rightturret = hwMap.get(CRServo.class, "rightturret");
-        flowerramp = hwMap.get(Servo.class, "FlowerRamp");
+        flowerrampright = hwMap.get(Servo.class, "FlowerRampRight");
+        flowerrampleft = hwMap.get(Servo.class, "FlowerRampLeft");
+
+        pinpoint = hwMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
         DriveLeftFront.setDirection(DcMotorEx.Direction.FORWARD);
         DriveLeftFront.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -79,29 +82,29 @@ public class Team4602HM2027 {
         DriveRightBack.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         DriveRightBack.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
-
         shooter.setDirection(DcMotorEx.Direction.REVERSE);
         shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         shooter.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         shooter.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
-        IntakeTransfer.setDirection(DcMotorEx.Direction.REVERSE);
-        IntakeTransfer.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        transfer.setDirection(DcMotorEx.Direction.REVERSE);
+        transfer.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
+        intake.setDirection(DcMotorSimple.Direction.FORWARD);
+        intake.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
         pinpoint.setOffsets(6.060932189460814,-0.3171014785766602, DistanceUnit.INCH);
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
 
-        flowerramp.setDirection(Servo.Direction.REVERSE);
+        flowerrampright.setDirection(Servo.Direction.REVERSE);
+        flowerrampleft.setDirection(Servo.Direction.FORWARD);
+
         leftturret.setDirection(CRServo.Direction.FORWARD);
         rightturret.setDirection(CRServo.Direction.FORWARD);
 
-
-
-
-
+        //Turret encoder is on the intake motor
 
     }
 }

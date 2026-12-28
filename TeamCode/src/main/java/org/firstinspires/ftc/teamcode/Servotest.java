@@ -22,26 +22,42 @@ public class Servotest extends OpMode {
     public void loop(){
 
         if(gamepad1.a){
-            robot.gate.setPosition(0);
+            robot.flowerrampright.setPosition(0);
         }
         else if(gamepad1.b){
-            robot.gate.setPosition(0.2);
+            robot.flowerrampright.setPosition(0.2);
         }
         else if(gamepad1.y){
-            robot.gate.setPosition(0.4);
+            robot.flowerrampright.setPosition(0.4);
         }
         else if(gamepad1.x){
-            robot.gate.setPosition(0.6);
+            robot.flowerrampright.setPosition(0.6);
         }
         else if(gamepad1.dpad_up){
-            robot.gate.setPosition(0.8);
+            robot.flowerrampright.setPosition(0.8);
         }
         else if(gamepad1.right_trigger > 0.3){
-            robot.gate.setPosition(1);
+            robot.flowerrampright.setPosition(1);
         }
 
-
-
+        if(gamepad2.a){
+            robot.flowerrampleft.setPosition(0);
+        }
+        else if(gamepad2.b){
+            robot.flowerrampleft.setPosition(0.2);
+        }
+        else if(gamepad2.y){
+            robot.flowerrampleft.setPosition(0.4);
+        }
+        else if(gamepad2.x){
+            robot.flowerrampleft.setPosition(0.6);
+        }
+        else if(gamepad2.dpad_up){
+            robot.flowerrampleft.setPosition(0.8);
+        }
+        else if(gamepad2.right_trigger > 0.3){
+            robot.flowerrampleft.setPosition(1);
+        }
 
     }
 

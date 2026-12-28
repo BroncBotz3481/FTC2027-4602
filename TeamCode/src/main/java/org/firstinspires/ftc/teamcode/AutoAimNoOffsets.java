@@ -71,7 +71,7 @@ public class AutoAimNoOffsets {
             return angleToTicks(relativeAngle);
         }
         else{
-            return (robot.Turret.getCurrentPosition());
+            return (robot.intake.getCurrentPosition());
         }
     }
     int angleToTicks(double angle) {

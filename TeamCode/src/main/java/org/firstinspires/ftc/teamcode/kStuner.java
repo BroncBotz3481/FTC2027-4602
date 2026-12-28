@@ -53,11 +53,10 @@ public class kStuner extends OpMode {
             kS += stepSizes[stepIndex];
         }*/
 
-        double curVelocity = robot.leftShooter.getVelocity();
+        double curVelocity = robot.shooter.getVelocity();
         double error = curTargetVelocity - curVelocity;
 
-        robot.leftShooter.setPower((kV * curTargetVelocity) + (P * error) + kS);
-        robot.rightShooter.setPower((kV * curTargetVelocity) + (P * error) + kS);
+        robot.shooter.setPower((kV * curTargetVelocity) + (P * error) + kS);
 
         telemetry.addData("Target Velocity", curTargetVelocity);
         telemetry.addData("Current Velocity", "%.2f", curVelocity);
