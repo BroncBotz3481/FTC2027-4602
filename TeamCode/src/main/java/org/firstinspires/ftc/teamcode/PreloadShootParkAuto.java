@@ -96,7 +96,6 @@ public class PreloadShootParkAuto extends LinearOpMode {
     public void setShooterPower(double goalVelocity){
         double shooterError = goalVelocity - robot.shooter.getVelocity();
         robot.shooter.setPower((shooterkV * goalVelocity) + (shooterP * shooterError) + shooterkS);
-
     }
 }
 

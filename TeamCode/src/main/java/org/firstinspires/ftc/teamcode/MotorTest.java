@@ -81,23 +81,23 @@ public class MotorTest extends LinearOpMode {
                 //robot.kicker.setPower(0);
             }
 
-            if (gamepad2.right_trigger > 0.3) {
+            if (gamepad1.right_trigger > 0.3) {
                 robot.shooter.setPower(-0.55);
-                robot.transfer.setPower(-1);
-                robot.kicker.setPower(-1);
+
+                //robot.kicker.setPower(-1);
             }
             else{
                 robot.shooter.setPower(0);
-                robot.transfer.setPower(0);
-                robot.kicker.setPower(0);
+                //robot.kicker.setPower(0);
             }
+//
+//            if(gamepad1.left_bumper){
+//                robot.kicker.setPower(1);
+//            }
+//            else {
+//                robot.kicker.setPower(0);
+//            }
 
-            if(gamepad1.left_bumper){
-                robot.kicker.setPower(1);
-            }
-            else {
-                robot.kicker.setPower(0);
-            }
             if (gamepad1.right_bumper){
                 robot.kicker.setPower(-1);
             } else {
@@ -105,9 +105,11 @@ public class MotorTest extends LinearOpMode {
             }
 
             if (gamepad1.a){
-                robot.leftturret.setPower(0.3);
-                robot.rightturret.setPower(0.3);
+                robot.kicker.setPower(1);
+            } else {
+                robot.kicker.setPower(0);
             }
+
             if (gamepad1.bWasPressed()){
                 if (robot.flowerrampright.getPosition() == 1) {
                     robot.flowerrampright.setPosition(0.5);
@@ -115,6 +117,15 @@ public class MotorTest extends LinearOpMode {
                 if (robot.flowerrampright.getPosition() == 0.5) {
                     robot.flowerrampright.setPosition(1);
                 }
+            }
+            if (gamepad1.left_bumper){
+                robot.intake.setPower(-0.95);
+                robot.transfer.setPower(1);
+                robot.kicker.setPower(1);
+            } else {
+                robot.intake.setPower(0);
+                robot.transfer.setPower(0);
+                robot.kicker.setPower(0);
             }
 
         }

@@ -6,7 +6,7 @@ public class AutoAimNoOffsets {
     Team4602HM2027 robot = new Team4602HM2027();
     final double POD_DIAMETER = 1.8898;
 
-    final double GearRatio = 3.0/2.0;
+    final double GearRatio = 3.0/1.0;
     final double numTicsTurret = 383.6 * GearRatio;
     public final  int hub1RedXPos = 58;
     public final int hub1RedYPos = 51;

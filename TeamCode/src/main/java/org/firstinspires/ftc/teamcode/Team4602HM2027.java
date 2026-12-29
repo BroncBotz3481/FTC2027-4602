@@ -82,7 +82,7 @@ public class Team4602HM2027 {
         DriveRightBack.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         DriveRightBack.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
-        shooter.setDirection(DcMotorEx.Direction.REVERSE);
+        shooter.setDirection(DcMotorEx.Direction.FORWARD);
         shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         shooter.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         shooter.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);

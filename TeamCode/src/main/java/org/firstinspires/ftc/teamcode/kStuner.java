@@ -13,10 +13,10 @@ public class kStuner extends OpMode {
     public double lowVelocity = 900;
     public double curTargetVelocity = highVelocity;
 
-    double kS = 0.0865;
+    double kS = 0;
 
-    double kV = 0.000312;
-    double P = 0.00215;
+    double kV = 0;
+    double P = 0;
     double[] stepSizes = {10, 1, 0.1, 0.01, 0.001, 0.0001,0.00001,0.000001};
     int stepIndex = 1;
 
@@ -37,7 +37,7 @@ public class kStuner extends OpMode {
                 curTargetVelocity = highVelocity;
             }
         }
-        if (gamepad1.bWasPressed()) {
+        if (gamepad1.aWasPressed()) {
             stepIndex = (stepIndex + 1) % stepSizes.length;
         }
         if (gamepad1.dpadLeftWasPressed()) {
@@ -46,12 +46,18 @@ public class kStuner extends OpMode {
         if (gamepad1.dpadRightWasPressed()) {
             P += stepSizes[stepIndex];
         }
-        /*if (gamepad1.dpadDownWasPressed()) {
+        if (gamepad1.dpadDownWasPressed()) {
             kS -= stepSizes[stepIndex];
         }
         if (gamepad1.dpadUpWasPressed()) {
             kS += stepSizes[stepIndex];
-        }*/
+        }
+        if (gamepad1.bWasPressed()){
+            kV+= stepSizes[stepIndex];
+        }
+        if (gamepad1.xWasPressed()){
+            kV -= stepSizes[stepIndex];
+        }
 
         double curVelocity = robot.shooter.getVelocity();
         double error = curTargetVelocity - curVelocity;

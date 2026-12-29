@@ -13,7 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 @TeleOp
 public class TurretPID extends OpMode {
     Team4602HM2027 robot = new Team4602HM2027();
-    public double highPosition = 128;
+    public double highPosition = 2048;
     public double lowPosition = 0;
 
     public double curTargetPosition = highPosition;
@@ -25,7 +25,7 @@ public class TurretPID extends OpMode {
 
     double lastError = 0;
     double[] stepSizes = {1, 0.1, 0.01, 0.001, 0.0001,0.00001,0.000001,0.0000001};
-    int stepIndex = 1;
+    int stepIndex = 3;
     @Override
     public void init() {
         robot.Map(hardwareMap);
