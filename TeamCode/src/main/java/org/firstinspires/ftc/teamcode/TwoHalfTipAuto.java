@@ -27,29 +27,27 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Autonomous
 public class TwoHalfTipAuto extends OpMode {
     Team4602HM2027 robot = new Team4602HM2027();
-    private Follower follower; // Add this
-
+    private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(58.8346, 8.0022, 90);
+    private final Pose start = poseFactory.of(58.9874, 8.3079, 180);
     private final Pose garden = poseFactory.of(8.0961, 8.2002, -90);
-    private final Pose gardenControl1 = poseFactory.of(34.257, 44.5031, 0);
+    private final Pose gardenControl1 = poseFactory.of(33.2121, 23.6138, 0);
     private final Pose shoottwoStart = poseFactory.of(8.0961, 8.2002, -90);
-    private final Pose shoottwo = poseFactory.of(58.6415, 121.554, 90);
-    private final Pose shoottwoControl1 = poseFactory.of(27.4511, 52.3977, 0);
-    private final Pose shoottwoControl2 = poseFactory.of(21.1333, 123.2222, 0);
-    private final Pose flowerintakeoneStart = poseFactory.of(58.6415, 121.554, 90);
-    private final Pose flowerintakeone = poseFactory.of(46.6728, 130.9173, 90);
-    private final Pose flowerintakeoneControl1 = poseFactory.of(44.2592, 123.1839, 0);
-    private final Pose shootthreeStart = poseFactory.of(46.6728, 130.9173, 90);
-    private final Pose shootthree = poseFactory.of(58.6613, 121.7727, 90);
-    private final Pose flowerintaketwoStart = poseFactory.of(58.6613, 121.7727, 90);
+    private final Pose shoottwo = poseFactory.of(46.6561, 130.4984, 90);
+    private final Pose shoottwoControl1 = poseFactory.of(21.4972, 29.3985, 0);
+    private final Pose shoottwoControl2 = poseFactory.of(26.9379, 103.4198, 0);
+    private final Pose intoflowerStart = poseFactory.of(46.6561, 130.4984, 90);
+    private final Pose intoflower = poseFactory.of(46.869, 133.5785, 90);
+    private final Pose outflowerStart = poseFactory.of(46.869, 133.5785, 90);
+    private final Pose outflower = poseFactory.of(46.958, 125.2212, 90);
+    private final Pose flowerintaketwoStart = poseFactory.of(46.958, 125.2212, 90);
     private final Pose flowerintaketwo = poseFactory.of(11.3551, 46.4665, 180);
-    private final Pose flowerintaketwoControl1 = poseFactory.of(14.5364, 121.1799, 0);
-    private final Pose flowerintaketwoControl2 = poseFactory.of(32.9302, 41.1909, 0);
+    private final Pose flowerintaketwoControl1 = poseFactory.of(25.6583, 99.7432, 0);
+    private final Pose flowerintaketwoControl2 = poseFactory.of(30.5024, 54.1496, 0);
     private final Pose shootfourStart = poseFactory.of(11.3551, 46.4665, 180);
     private final Pose shootfour = poseFactory.of(36.4153, 22.8144, 180);
-    private final Pose shootfourControl1 = poseFactory.of(32.4399, 41.8649, 0);
+    private final Pose shootfourControl1 = poseFactory.of(30.8825, 49.361, 0);
     private final Pose parkStart = poseFactory.of(36.4153, 22.8144, 180);
     private final Pose park = poseFactory.of(9.9811, 99.4713, 180);
 
@@ -61,12 +59,12 @@ public class TwoHalfTipAuto extends OpMode {
         return Paths.curve(shoottwoStart, shoottwoControl1, shoottwoControl2, shoottwo).linear(shoottwoStart, shoottwo);
     }
 
-    public Path flowerintakeone() {
-        return Paths.curve(flowerintakeoneStart, flowerintakeoneControl1, flowerintakeone).linear(flowerintakeoneStart, flowerintakeone);
+    public Path intoflower() {
+        return Paths.line(intoflowerStart, intoflower).linear(intoflowerStart, intoflower);
     }
 
-    public Path shootthree() {
-        return Paths.line(shootthreeStart, shootthree).linear(shootthreeStart, shootthree);
+    public Path outflower() {
+        return Paths.line(outflowerStart, outflower).linear(outflowerStart, outflower);
     }
 
     public Path flowerintaketwo() {
@@ -76,6 +74,7 @@ public class TwoHalfTipAuto extends OpMode {
     public Path shootfour() {
         return Paths.curve(shootfourStart, shootfourControl1, shootfour).linear(shootfourStart, shootfour);
     }
+
     public Path park() {
         return Paths.line(parkStart, park).linear(parkStart, park);
     }
@@ -92,12 +91,18 @@ public class TwoHalfTipAuto extends OpMode {
 
     int turretTolerance = 2;
 
-    double shooterkS = 0.0865;
 
-    double shooterkV = 0.000314;
-    double shooterP = 0.00218;
+    double shooterkS = 0.090010;
 
-    int regressionVelocity = 1030;
+    double shooterkV = 0.000331;
+    double shooterP = 0.000970;
+
+    int regressionVelocity = 1040;
+
+
+    double flowerShoot = 0.75;
+    double flowerIntake = 0;
+
 
     ElapsedTime Turrettimer = new ElapsedTime();
 
@@ -133,31 +138,36 @@ public class TwoHalfTipAuto extends OpMode {
                     IntakeTimer.reset();
                 })
                 .setExecute(() -> {
-                    robot.intake.setPower(0.8);
-                    robot.transfer.setPower(0.98);
-                    robot.kicker.setPower(0.9);
+                    robot.intake.setPower(0.98);
+                    robot.transfer.setPower(-0.98);
+                    robot.kicker.setPower(0.98);
                 })
-                .setDone(() -> IntakeTimer.milliseconds() >= 2500)
                 .setEnd(endCondition -> {
                     robot.intake.setPower(0);
                     robot.transfer.setPower(0);
                     robot.kicker.setPower(0);
                 });
     }
-    public Command flowerintake() {
+    public Command rampIntake() {
         return Command.build()
                 .setStart(() -> {
-                    IntakeTimer.reset();
                 })
                 .setExecute(() -> {
-                    robot.transfer.setPower(0.98);
-                    robot.kicker.setPower(0.9);
-                    robot.flowerrampright.setPosition(1);
+                    robot.flowerrampright.setPosition(flowerIntake);
                 })
-                .setDone(() -> IntakeTimer.milliseconds() >= 2000)
                 .setEnd(endCondition -> {
-                    robot.transfer.setPower(0);
-                    robot.kicker.setPower(0);
+
+                });
+    }
+    public Command rampUp(){
+        return Command.build()
+                .setStart(() -> {
+                })
+                .setExecute(() -> {
+                    robot.flowerrampright.setPosition(flowerShoot);
+                })
+                .setEnd(endCondition -> {
+
                 });
     }
     public Command waitUntilShooter() {
@@ -171,6 +181,7 @@ public class TwoHalfTipAuto extends OpMode {
                 .setExecute(() -> {
                     setShooterPower(regressionVelocity);
                 })
+
                 .setEnd(endCondition -> {
                     robot.shooter.setPower(0);
                 });
@@ -182,40 +193,64 @@ public class TwoHalfTipAuto extends OpMode {
                     ShooterTimer.reset();
                 })
                 .setExecute(() -> {
-                    robot.kicker.setPower(-0.9);
+                    robot.kicker.setPower(-0.98);
                     robot.transfer.setPower(0.98);
-                    robot.kicker.setPower(0.9);
                 })
-                .setDone(() -> ShooterTimer.milliseconds() >= 2000)
+                .setDone(() -> ShooterTimer.milliseconds() >= 1500)
                 .setEnd(endCondition -> {
                     robot.kicker.setPower(0);
                     robot.transfer.setPower(0);
-                    robot.kicker.setPower(0);
                 });
     }
 
     private Command autoRoutine() {
-        return parallel(turret(),
+        return parallel(
+                turret(),
                 sequential(
-                        race(waitUntilShooter(),rampUpShooter(),waitMs(1500)),
-                        race(rampUpShooter(),intake(),Shoot(),waitMs(1500)),
-                        follow(follower, garden()),
-                        race(intake(), waitMs(1500)),
-                        follow(follower, shoottwo()),
-                        race(Shoot(),waitMs(1500)),
-                        follow(follower, flowerintakeone()),
-                        flowerintake(),
-                        follow(follower, shootthree()),
-                        race(Shoot(),waitMs(1500)),
-                        follow(follower, shootfour()),
-                        flowerintake(),
-                        follow(follower, shootfour()),
-                        race(Shoot(),waitMs(1500)),
+                        sequential(
+                                parallel(
+                                        rampUpShooter(),
+                                        waitMs(1500)
+                                )
+                        ),
+                        Shoot(),
+                        parallel(
+                                follow(follower, garden()),
+                                intake(),
+                                waitMs(3600)
+                        ),
+                        parallel(
+                                follow(follower, shoottwo()),
+                                rampUpShooter()
+                        ),
+                        Shoot(),
+                        rampIntake(),
+                        parallel(
+                                follow(follower, intoflower()),
+                                intake(),
+                                waitMs(1500)
+                        ),
+                        rampUp(),
+                        parallel(
+                                follow(follower, outflower()),
+                                intake(),
+                                rampUpShooter()
+                        ),
+                        Shoot(),
+                        rampIntake(),
+                        parallel(
+                                follow(follower, flowerintaketwo()),
+                                intake()
+                        ),
+                        parallel(
+                                follow(follower, shootfour()),
+                                rampUpShooter()
+                        ),
+                        rampUp(),
+                        Shoot(),
                         follow(follower, park())
                 )
         );
-
-
     }
 
     @Override
@@ -242,6 +277,7 @@ public class TwoHalfTipAuto extends OpMode {
     @Override
     public void start() {
         setShooterPower(regressionVelocity);
+        robot.flowerrampright.setPosition(flowerShoot);
         schedule(autoRoutine());
     }
 
