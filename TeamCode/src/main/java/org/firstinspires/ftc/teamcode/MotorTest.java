@@ -3,13 +3,8 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 
 @TeleOp (name = "MotorTest", group = "4602")
@@ -104,19 +99,15 @@ public class MotorTest extends LinearOpMode {
                 robot.kicker.setPower(0);
             }
 
-            if (gamepad1.a){
+            if (gamepad1.x){
                 robot.kicker.setPower(1);
             } else {
                 robot.kicker.setPower(0);
             }
 
-            if (gamepad1.bWasPressed()){
-                if (robot.flowerrampright.getPosition() == 1) {
-                    robot.flowerrampright.setPosition(0.5);
-                }
-                if (robot.flowerrampright.getPosition() == 0.5) {
-                    robot.flowerrampright.setPosition(1);
-                }
+            if(gamepad1.bWasPressed()){
+                robot.flowerRampLeft.setPosition(0.5);
+                robot.flowerRampRight.setPosition(0.5);
             }
             if (gamepad1.left_bumper){
                 robot.intake.setPower(-0.95);

@@ -233,7 +233,7 @@ public void loop() {
         //robot.leftturret.setPosition((turretP * error) + (turretD * ((error-lastError)/dt)));
         double turretPower = (turretP * error) + (turretD * ((error-lastError)/dt));
         turretPower = clip(turretPower, -1.0, 1.0);
-        robot.leftturret.setPower(turretPower);
+        robot.leftTurret.setPower(turretPower);
     }
 
     public void setShooterPower(double goalVelocity){

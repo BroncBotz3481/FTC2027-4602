@@ -13,7 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 @TeleOp
 public class TurretPID extends OpMode {
     Team4602HM2027 robot = new Team4602HM2027();
-    public double highPosition = 2048;
+    public double highPosition = 8192;
     public double lowPosition = 0;
 
     public double curTargetPosition = highPosition;
@@ -67,12 +67,13 @@ public class TurretPID extends OpMode {
         }
 
         double curPosition = robot.intake.getCurrentPosition();
-        double error = curTargetPosition - curPosition;
+        double error = (curTargetPosition - curPosition)/3;
         double dt = timer.seconds();
         timer.reset();
         double turretPower = (P * error) + (D * ((error-lastError)/dt));
         turretPower = clip(turretPower, -1.0, 1);
-        robot.leftturret.setPower(turretPower);
+        robot.leftTurret.setPower(turretPower);
+        robot.rightTurret.setPower(turretPower);
 
         lastError = error;
 

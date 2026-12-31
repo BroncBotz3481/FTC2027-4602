@@ -4,10 +4,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 public class AutoAimNoOffsets {
     Team4602HM2027 robot = new Team4602HM2027();
-    final double POD_DIAMETER = 1.8898;
 
     final double GearRatio = 3.0/1.0;
-    final double numTicsTurret = 383.6 * GearRatio;
+    final double numTicsTurret = 8192 * GearRatio;
     public final  int hub1RedXPos = 58;
     public final int hub1RedYPos = 51;
 
@@ -21,8 +20,8 @@ public class AutoAimNoOffsets {
     public final int hub2BlueYPos = 93;
 
 
-    public final int minTurn = -90 ;
-    public final int maxTurn = 90;
+    public final int minTurn = -12288;
+    public final int maxTurn = 12288;
 
     public AutoAimNoOffsets(Team4602HM2027 robot){
         this.robot = robot;
@@ -66,16 +65,13 @@ public class AutoAimNoOffsets {
         relativeAngle = changeAngle(relativeAngle);
 
         //relativeAngle = -relativeAngle;
+        int targetTicks = angleToTicks(relativeAngle);
+        return Math.max(minTurn, Math.min(maxTurn, targetTicks));
 
-        if(relativeAngle > minTurn && relativeAngle < maxTurn){
-            return angleToTicks(relativeAngle);
-        }
-        else{
-            return (robot.intake.getCurrentPosition());
-        }
     }
     int angleToTicks(double angle) {
-        return (int) Math.round(angle * numTicsTurret / 360);
+        return  (int) Math.round((angle * numTicsTurret / 360));
+
     }
 
     //this makes it so the angle is always between 0 - +- 180 degrees so it goes the shortest path

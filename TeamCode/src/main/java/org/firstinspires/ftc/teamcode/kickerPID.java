@@ -7,23 +7,22 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @TeleOp
-public class FlywheelMechansim extends OpMode {
+public class kickerPID extends OpMode {
     Team4602HM2027 robot = new Team4602HM2027();
-    public double highVelocity = 1300;
-    public double lowVelocity = 900;
+    public double highVelocity = 2500;
+    public double lowVelocity = 1700;
     public double curTargetVelocity = highVelocity;
 
-    double F = 0;
+    double kS = 0;
+    double kV = 0;
     double P = 0;
-    double[] stepSizes = {10, 1, 0.1, 0.01, 0.001, 0.0001};
+    double[] stepSizes = {10, 1, 0.1, 0.01, 0.001, 0.0001,0.00001,0.000001};
     int stepIndex = 1;
 
 
     @Override
     public void init() {
         robot.Map(hardwareMap);
-        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
-        robot.shooter.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCoefficients);
         telemetry.addLine("Init Complete");
     }
 
@@ -37,35 +36,40 @@ public class FlywheelMechansim extends OpMode {
                 curTargetVelocity = highVelocity;
             }
         }
-        if (gamepad1.bWasPressed()) {
+        if (gamepad1.aWasPressed()) {
             stepIndex = (stepIndex + 1) % stepSizes.length;
         }
         if (gamepad1.dpadLeftWasPressed()) {
-            F -= stepSizes[stepIndex];
-        }
-        if (gamepad1.dpadRightWasPressed()) {
-            F += stepSizes[stepIndex];
-        }
-        if (gamepad1.dpadDownWasPressed()) {
             P -= stepSizes[stepIndex];
         }
-        if (gamepad1.dpadUpWasPressed()) {
+        if (gamepad1.dpadRightWasPressed()) {
             P += stepSizes[stepIndex];
         }
-        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
-        robot.shooter.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        if (gamepad1.dpadDownWasPressed()) {
+            kS -= stepSizes[stepIndex];
+        }
+        if (gamepad1.dpadUpWasPressed()) {
+            kS += stepSizes[stepIndex];
+        }
+        if (gamepad1.bWasPressed()){
+            kV+= stepSizes[stepIndex];
+        }
+        if (gamepad1.xWasPressed()){
+            kV -= stepSizes[stepIndex];
+        }
 
-        robot.shooter.setVelocity(curTargetVelocity);
-
-        double curVelocity = robot.shooter.getVelocity();
+        double curVelocity = robot.kicker.getVelocity();
         double error = curTargetVelocity - curVelocity;
+
+        robot.kicker.setPower((kV * curTargetVelocity) + (P * error) + kS);
 
         telemetry.addData("Target Velocity", curTargetVelocity);
         telemetry.addData("Current Velocity", "%.2f", curVelocity);
         telemetry.addData("Error", "%.2f", error);
         telemetry.addLine("--------------------------");
-        telemetry.addData("Tuning P", "%.4f (Dpad U/D)",P);
-        telemetry.addData("Tuning F", "%.4f (Dpad L/R)",F);
-        telemetry.addData("Step Size", "%.4f (B button) ", stepSizes[stepIndex]);
+        telemetry.addData("Tuning kS", "%.6f (Dpad U/D)",kS);
+        telemetry.addData("Tuning kV", "%.6f (Dpad U/D)",kV);
+        telemetry.addData("Tuning P", "%.6f (Dpad L/R)",P);
+        telemetry.addData("Step Size", "%.6f (B button) ", stepSizes[stepIndex]);
     }
 }
