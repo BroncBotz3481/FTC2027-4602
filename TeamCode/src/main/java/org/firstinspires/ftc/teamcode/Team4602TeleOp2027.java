@@ -1,6 +1,8 @@
  
  package org.firstinspires.ftc.teamcode;
  
+ import com.pedropathing.api.PoseFactory;
+ import com.pedropathing.follower.Follower;
  import com.pedropathing.math.Pose;
  import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
  import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -12,15 +14,18 @@
  import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
  import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
- 
- 
+ import org.firstinspires.ftc.teamcode.pedro.Constants;
+
+
  @TeleOp (name = "Team4602TeleOp2026", group = "4602")
  public class Team4602TeleOp2027 extends LinearOpMode {
 
  
      Team4602HM2027 robot = new Team4602HM2027();
 
+     private Follower follower;
 
+     private final PoseFactory p = PoseFactory.degrees();
 
      double turretD = 0.00005;
  
@@ -68,13 +73,14 @@
          robot.DriveLeftFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
          robot.intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
          robot.intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
- 
- 
+
+         follower = Constants.create(hardwareMap);
+
          waitForStart();
  
  
          timer.reset();
-         robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.5, 8.75, AngleUnit.DEGREES,-90));
+         follower.setPose(new Pose(7.625,7.25,-90));
  
          boolean isHub1 = true;
  
@@ -84,11 +90,11 @@
  
          while (opModeIsActive()) {
 
-             robot.pinpoint.update();
+             follower.update();
  
-             double xPos = robot.pinpoint.getPosX(DistanceUnit.INCH);
-             double yPos = robot.pinpoint.getPosY(DistanceUnit.INCH);
-             double heading = robot.pinpoint.getHeading(AngleUnit.DEGREES);
+             double xPos = follower.pose().x();
+             double yPos = follower.pose().y();
+             double heading = follower.pose().heading();
  
              telemetry.addData("Pos", "(" + xPos + ", " + yPos + ")");
              telemetry.addData("Heading", "%.1f", heading);
@@ -158,10 +164,7 @@
  
  
              if(gamepad2.dpadDownWasPressed()){
-                 robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,8.25,AngleUnit.DEGREES ,-90));
-             }
-             if(gamepad2.dpadUpWasPressed()){
-                 robot.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,8.375,135.5,AngleUnit.DEGREES ,90));
+                 follower.setPose(p.of(7.625, 7.25, -90));
              }
  
              if(gamepad1.aWasPressed()){

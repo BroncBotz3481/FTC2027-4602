@@ -52,11 +52,6 @@ public class Team4602HM2027 {
         flowerRampRight = hwMap.get(Servo.class, "FlowerRampRight");
         flowerRampLeft = hwMap.get(Servo.class, "FlowerRampLeft");
 
-        pinpoint = hwMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        pinpoint.setOffsets(3.0772739320289433,5.452760711429627, DistanceUnit.INCH);
-
-
         DriveLeftFront.setDirection(DcMotorEx.Direction.FORWARD);
         DriveLeftFront.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         DriveLeftFront.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
